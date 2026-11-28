@@ -1,0 +1,790 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex, nofollow">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#1f3d2b">
+<title>Ordini fornitori — Grassi (bozza)</title>
+<style>
+  :root {
+    --verde: #1f3d2b; --verde-2: #2f5d43; --verde-chiaro: #e6efe8;
+    --carta: #faf8f3; --bordo: #e2ddd2; --testo: #22251f; --muto: #6c6f66;
+    --rosso: #b3261e; --ambra: #b26a00; --blu: #1d4f91;
+    --c1: #2f6fb3; --c2: #c2662d; --c3: #6d4bb0; --c4: #2c8a63;
+    --raggio: 10px;
+  }
+  * { box-sizing: border-box; }
+  [hidden] { display: none !important; }
+  html, body { margin: 0; height: 100%; }
+  body {
+    font: 15px/1.4 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    color: var(--testo); background: var(--carta);
+    -webkit-tap-highlight-color: transparent;
+  }
+  button, input, select { font: inherit; color: inherit; }
+  button { cursor: pointer; }
+
+  /* barra in alto */
+  header.top {
+    display: flex; align-items: center; gap: 12px; padding: 10px 16px;
+    padding-top: max(10px, env(safe-area-inset-top));
+    background: var(--verde); color: #fff;
+  }
+  header.top h1 { font-size: 17px; margin: 0; font-weight: 650; letter-spacing: .2px; }
+  header.top .sub { font-size: 12px; opacity: .75; }
+  header.top .spazio { flex: 1; }
+  .viste { display: flex; background: rgba(255,255,255,.12); border-radius: 999px; padding: 3px; }
+  .viste button {
+    border: 0; background: transparent; color: #fff; padding: 6px 14px; border-radius: 999px; font-size: 14px;
+  }
+  .viste button.attiva { background: #fff; color: var(--verde); font-weight: 600; }
+  .avviso-bozza {
+    background: #fff6dc; color: #6b4b00; font-size: 12.5px; padding: 6px 16px; border-bottom: 1px solid #f0e2b4;
+  }
+
+  /* layout tre colonne */
+  main.ordini {
+    display: grid; grid-template-columns: 250px minmax(0, 1fr) 320px;
+    height: calc(100vh - 88px); height: calc(100dvh - 88px);
+  }
+  aside, section { min-height: 0; overflow: auto; }
+
+  /* fornitori */
+  .fornitori { border-right: 1px solid var(--bordo); background: #fff; }
+  .fornitori h2, .calendario h2 {
+    font-size: 12px; text-transform: uppercase; letter-spacing: .6px; color: var(--muto);
+    margin: 14px 14px 8px; font-weight: 650;
+  }
+  .forn {
+    display: flex; align-items: center; gap: 10px; width: 100%; text-align: left;
+    border: 0; background: transparent; padding: 10px 14px; border-left: 3px solid transparent;
+  }
+  .forn:hover { background: #f5f3ee; }
+  .forn.attivo { background: var(--verde-chiaro); border-left-color: var(--verde); }
+  .forn .nome { font-weight: 600; }
+  .forn .modo { font-size: 12px; color: var(--muto); }
+  .forn .stato { margin-left: auto; }
+  .icona {
+    width: 30px; height: 30px; border-radius: 8px; display: grid; place-items: center; flex: none;
+    font-size: 15px; background: #f0ede6;
+  }
+  .pallino { width: 9px; height: 9px; border-radius: 50%; display: inline-block; }
+  .p-vuoto { background: #d6d1c6; } .p-pronto { background: var(--ambra); }
+  .p-prog { background: var(--blu); } .p-inviato { background: var(--verde-2); }
+  .legenda { font-size: 12px; color: var(--muto); padding: 10px 14px 16px; display: grid; gap: 4px; }
+
+  /* foglio */
+  .foglio { padding: 16px 20px 40px; }
+  .testa-foglio { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 12px 20px; margin-bottom: 12px; }
+  .testa-foglio h2 { margin: 0; font-size: 24px; letter-spacing: .3px; }
+  .testa-foglio .cat { color: var(--muto); font-size: 13px; }
+  .badge {
+    display: inline-flex; align-items: center; gap: 6px; font-size: 13px; padding: 5px 10px;
+    border-radius: 999px; background: #fff; border: 1px solid var(--bordo);
+  }
+  .azioni { margin-left: auto; display: flex; gap: 8px; flex-wrap: wrap; }
+  .btn {
+    border: 1px solid var(--bordo); background: #fff; padding: 8px 14px; border-radius: 8px; font-weight: 550;
+  }
+  .btn:hover { border-color: #c9c2b3; }
+  .btn.primario { background: var(--verde); color: #fff; border-color: var(--verde); }
+  .btn.primario:hover { background: var(--verde-2); }
+  .btn:active { transform: scale(.98); }
+
+  .tabella-wrap {
+    background: #fff; border: 1px solid var(--bordo); border-radius: var(--raggio); overflow: auto;
+  }
+  table.griglia { border-collapse: collapse; width: 100%; min-width: 640px; }
+  .griglia th, .griglia td { border-bottom: 1px solid #eeeae2; padding: 0; }
+  .griglia th {
+    position: sticky; top: 0; background: #f6f3ec; font-size: 12px; text-transform: uppercase;
+    letter-spacing: .4px; color: var(--muto); padding: 8px 6px; text-align: left; z-index: 2;
+  }
+  .griglia th.num, .griglia td.num { text-align: center; width: 64px; }
+  .griglia td.testo { padding: 7px 8px; }
+  .griglia td.cod { font-variant-numeric: tabular-nums; color: var(--muto); font-size: 13px; width: 70px; }
+  .griglia td.prod { position: sticky; left: 0; background: inherit; }
+  .griglia tr { background: #fff; }
+  .griglia tr.ha-qta { background: #fbfdf9; }
+  .griglia tr.ha-qta td.prod { font-weight: 600; }
+  .griglia input {
+    width: 100%; height: 36px; border: 0; background: transparent; text-align: center;
+    font-variant-numeric: tabular-nums; font-size: 15px; outline: none;
+  }
+  .griglia input:focus { background: #fff8d9; box-shadow: inset 0 0 0 2px var(--ambra); }
+  .griglia td.camion { border-left: 1px solid #f1eee7; }
+  .griglia td.tot { font-weight: 700; font-size: 16px; background: #f6f3ec; font-variant-numeric: tabular-nums; }
+  .griglia tfoot td { background: #f6f3ec; font-weight: 700; padding: 8px 6px; border-top: 2px solid var(--bordo); }
+  .th-c1 { color: var(--c1) !important; } .th-c2 { color: var(--c2) !important; }
+  .th-c3 { color: var(--c3) !important; } .th-c4 { color: var(--c4) !important; }
+  .nuova-riga { padding: 10px; text-align: center; }
+  .vuoto-catalogo { padding: 30px; text-align: center; color: var(--muto); }
+  .nota-foglio { font-size: 12.5px; color: var(--muto); margin-top: 10px; }
+
+  /* calendario */
+  .calendario { border-left: 1px solid var(--bordo); background: #fff; padding-bottom: 30px; }
+  .mese { display: flex; align-items: center; justify-content: space-between; padding: 0 14px; }
+  .mese strong { font-size: 15px; text-transform: capitalize; }
+  .mese button { border: 0; background: #f2efe8; width: 32px; height: 32px; border-radius: 8px; }
+  .griglia-mese {
+    display: grid; grid-template-columns: repeat(7, 1fr); gap: 2px; padding: 8px 10px 4px; text-align: center;
+  }
+  .griglia-mese .gs { font-size: 11px; color: var(--muto); padding: 4px 0; }
+  .giorno {
+    border: 0; background: transparent; border-radius: 8px; padding: 6px 0 4px; min-height: 40px;
+    display: flex; flex-direction: column; align-items: center; gap: 3px; font-variant-numeric: tabular-nums;
+  }
+  .giorno:hover { background: #f5f3ee; }
+  .giorno.fuori { color: #c4beb2; }
+  .giorno.oggi { font-weight: 700; color: var(--verde); }
+  .giorno.sel { background: var(--verde); color: #fff; }
+  .giorno .punti { display: flex; gap: 2px; height: 6px; }
+  .giorno .punti i { width: 5px; height: 5px; border-radius: 50%; background: var(--ambra); }
+  .giorno .punti i.ok { background: var(--verde-2); }
+  .giorno.sel .punti i { background: #fff; }
+  .eventi { padding: 4px 12px; display: grid; gap: 8px; }
+  .evento {
+    display: flex; gap: 10px; align-items: center; padding: 10px; border: 1px solid var(--bordo);
+    border-radius: var(--raggio); background: #fff; text-align: left; width: 100%;
+  }
+  .evento .ora { font-variant-numeric: tabular-nums; font-weight: 700; width: 46px; }
+  .evento .det { font-size: 12.5px; color: var(--muto); }
+  .evento .st { margin-left: auto; font-size: 12px; font-weight: 600; white-space: nowrap; }
+  .st-vuoto { color: var(--muto); } .st-pronto { color: var(--ambra); }
+  .st-prog { color: var(--blu); } .st-inviato { color: var(--verde-2); }
+
+  /* vista camion */
+  main.camion { max-width: 720px; margin: 0 auto; padding: 16px 16px 90px; }
+  .scelta-camion { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin: 10px 0 16px; }
+  .scelta-camion button {
+    border: 2px solid var(--bordo); background: #fff; border-radius: 12px; padding: 12px 4px;
+    font-size: 13px; color: var(--muto);
+  }
+  .scelta-camion button b { display: block; font-size: 26px; color: var(--testo); line-height: 1.1; }
+  .scelta-camion button.attivo { border-color: currentColor; background: var(--verde-chiaro); }
+  .riga-data { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+  .riga-data input { padding: 8px 10px; border: 1px solid var(--bordo); border-radius: 8px; background: #fff; }
+  .progresso { height: 8px; background: #ebe7de; border-radius: 99px; overflow: hidden; margin: 8px 0 4px; }
+  .progresso div { height: 100%; background: var(--verde-2); transition: width .25s ease-out; }
+  .tappa { background: #fff; border: 1px solid var(--bordo); border-radius: 14px; margin-bottom: 14px; overflow: hidden; }
+  .tappa-testa { display: flex; align-items: center; gap: 10px; padding: 12px 14px; border-bottom: 1px solid #f0ece4; }
+  .tappa-testa .n {
+    width: 28px; height: 28px; border-radius: 50%; background: var(--verde); color: #fff;
+    display: grid; place-items: center; font-weight: 700; font-size: 14px; flex: none;
+  }
+  .tappa-testa h3 { margin: 0; font-size: 17px; }
+  .tappa-testa .ind { font-size: 12.5px; color: var(--muto); }
+  .tappa-testa .link { margin-left: auto; display: flex; gap: 6px; }
+  .tappa-testa .link a {
+    text-decoration: none; border: 1px solid var(--bordo); border-radius: 8px; padding: 7px 10px; font-size: 13px;
+    color: var(--testo); white-space: nowrap;
+  }
+  .voce {
+    display: flex; align-items: center; gap: 12px; padding: 12px 14px; border-bottom: 1px solid #f4f1ea;
+    min-height: 52px; cursor: pointer; user-select: none;
+  }
+  .voce:last-child { border-bottom: 0; }
+  .voce .check {
+    width: 26px; height: 26px; border-radius: 7px; border: 2px solid #cfc8ba; flex: none;
+    display: grid; place-items: center; color: #fff; font-size: 16px;
+  }
+  .voce.fatto .check { background: var(--verde-2); border-color: var(--verde-2); }
+  .voce.fatto .nome-voce { text-decoration: line-through; color: var(--muto); }
+  .voce .qta { margin-left: auto; white-space: nowrap; font-size: 20px; font-weight: 700; font-variant-numeric: tabular-nums; }
+  .voce .qta small { font-size: 12px; font-weight: 500; color: var(--muto); }
+  .vuoto-camion { text-align: center; color: var(--muto); padding: 40px 10px; }
+
+  /* finestra invio */
+  dialog {
+    border: 0; border-radius: 14px; padding: 0; width: min(640px, 94vw); max-height: 88vh;
+    box-shadow: 0 20px 60px rgba(0,0,0,.25);
+  }
+  dialog::backdrop { background: rgba(20,24,18,.45); }
+  .dlg-testa { padding: 16px 18px 8px; }
+  .dlg-testa h3 { margin: 0 0 4px; }
+  .dlg-corpo { padding: 8px 18px; max-height: 55vh; overflow: auto; }
+  .dlg-piede {
+    display: flex; gap: 8px; align-items: center; flex-wrap: wrap; padding: 12px 18px 16px;
+    border-top: 1px solid var(--bordo);
+  }
+  .dlg-piede .spazio { flex: 1; }
+  .dlg-piede input { padding: 7px 8px; border: 1px solid var(--bordo); border-radius: 8px; }
+  .anteprima {
+    border: 1px solid var(--bordo); border-radius: 10px; padding: 14px; background: #fcfbf8; font-size: 14px;
+  }
+  .anteprima table { border-collapse: collapse; width: 100%; margin-top: 8px; font-size: 13.5px; }
+  .anteprima th, .anteprima td { border-bottom: 1px solid #ece8df; padding: 5px 6px; text-align: left; }
+  .anteprima td.n, .anteprima th.n { text-align: right; font-variant-numeric: tabular-nums; }
+  .passi { margin: 6px 0 0; padding-left: 20px; }
+  .passi li { margin: 4px 0; }
+  .tag { font-size: 11px; font-weight: 700; padding: 2px 7px; border-radius: 6px; background: #eef2fa; color: var(--blu); }
+
+  .toast {
+    position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%) translateY(20px); opacity: 0;
+    background: #22251f; color: #fff; padding: 10px 16px; border-radius: 10px; font-size: 14px;
+    transition: opacity .2s ease-out, transform .2s ease-out; pointer-events: none; z-index: 50;
+    max-width: 90vw;
+  }
+  .toast.su { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+  .nav-mobile { display: none; }
+  .solo-mobile { display: none; }
+
+  /* tablet: calendario sotto il foglio */
+  @media (max-width: 1150px) {
+    main.ordini { grid-template-columns: 220px minmax(0, 1fr); height: auto; }
+    .calendario { grid-column: 1 / -1; border-left: 0; border-top: 1px solid var(--bordo); }
+    .eventi { grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); }
+  }
+
+  /* telefono */
+  @media (max-width: 760px) {
+    header.top { padding: 8px 12px; padding-top: max(8px, env(safe-area-inset-top)); }
+    header.top .viste { display: none; }
+    main.ordini { display: block; height: auto; padding-bottom: 76px; }
+    .fornitori { border-right: 0; border-bottom: 1px solid var(--bordo); }
+    .fornitori h2, .legenda { display: none; }
+    .lista-forn { display: flex; overflow-x: auto; gap: 6px; padding: 10px 12px; scroll-snap-type: x mandatory; }
+    .forn {
+      width: auto; flex: none; border: 1px solid var(--bordo); border-radius: 999px; padding: 6px 12px 6px 6px;
+      scroll-snap-align: start; background: #fff;
+    }
+    .forn.attivo { border-color: var(--verde); }
+    .forn .modo { display: none; }
+    .forn .icona { width: 26px; height: 26px; font-size: 13px; }
+    .foglio { padding: 12px 10px 20px; }
+    .testa-foglio h2 { font-size: 20px; }
+    .azioni { margin-left: 0; width: 100%; }
+    .azioni .btn { flex: 1; }
+    table.griglia { min-width: 0; }
+    .griglia th { padding: 8px 2px; font-size: 11px; }
+    .griglia th.num, .griglia td.num { width: 42px; min-width: 42px; }
+    .griglia input { height: 44px; font-size: 16px; }
+    .griglia td.prod { min-width: 120px; font-size: 13.5px; line-height: 1.25; box-shadow: 2px 0 0 #eeeae2; }
+    .griglia .col-cod { display: none; }
+    .ordini .calendario.nascosto-mobile, .ordini .fornitori.nascosto-mobile, .ordini .foglio.nascosto-mobile { display: none; }
+    .eventi { grid-template-columns: 1fr; }
+    .nav-mobile {
+      display: grid; grid-template-columns: repeat(3, 1fr); position: fixed; left: 0; right: 0; bottom: 0;
+      background: #fff; border-top: 1px solid var(--bordo); padding-bottom: env(safe-area-inset-bottom); z-index: 20;
+    }
+    .nav-mobile button {
+      border: 0; background: transparent; padding: 9px 0 10px; font-size: 12px; color: var(--muto);
+      display: flex; flex-direction: column; align-items: center; gap: 2px;
+    }
+    .nav-mobile button span { font-size: 20px; line-height: 1; }
+    .nav-mobile button.attiva { color: var(--verde); font-weight: 700; }
+    .solo-mobile { display: initial; }
+    .tappa-testa { flex-wrap: wrap; }
+    .tappa-testa .link { margin-left: 38px; width: 100%; }
+  }
+  @media (hover: none) { .forn:hover, .giorno:hover { background: inherit; } }
+  @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+</style>
+</head>
+<body>
+
+<header class="top">
+  <div>
+    <h1>Ordini fornitori</h1>
+    <div class="sub">Grassi Leopoldo sas · Livorno</div>
+  </div>
+  <div class="spazio"></div>
+  <div class="viste" role="tablist">
+    <button data-vista="ordini" class="attiva">Ufficio</button>
+    <button data-vista="camion">Camion</button>
+  </div>
+</header>
+<div class="avviso-bozza">Bozza dimostrativa: quantità, orari e modalità d'invio sono di prova. Nessuna mail o ordine parte davvero.</div>
+
+<main class="ordini" id="vistaOrdini">
+  <aside class="fornitori" id="colFornitori">
+    <h2>Fornitori</h2>
+    <div class="lista-forn" id="listaFornitori"></div>
+    <div class="legenda">
+      <div><span class="pallino p-vuoto"></span> da compilare</div>
+      <div><span class="pallino p-pronto"></span> compilato, da inviare</div>
+      <div><span class="pallino p-prog"></span> invio programmato</div>
+      <div><span class="pallino p-inviato"></span> inviato</div>
+    </div>
+  </aside>
+
+  <section class="foglio" id="colFoglio"></section>
+
+  <aside class="calendario" id="colCalendario">
+    <h2>Calendario invii</h2>
+    <div class="mese">
+      <button id="mesePrec" aria-label="Mese precedente">‹</button>
+      <strong id="meseTitolo"></strong>
+      <button id="meseSucc" aria-label="Mese successivo">›</button>
+    </div>
+    <div class="griglia-mese" id="grigliaMese"></div>
+    <h2 id="titoloGiorno"></h2>
+    <div class="eventi" id="eventi"></div>
+  </aside>
+</main>
+
+<main class="camion" id="vistaCamion" hidden></main>
+
+<nav class="nav-mobile" id="navMobile">
+  <button data-m="foglio" class="attiva"><span>📝</span>Ordine</button>
+  <button data-m="calendario"><span>📅</span>Calendario</button>
+  <button data-m="camion"><span>🚚</span>Camion</button>
+</nav>
+
+<dialog id="dlgInvio"></dialog>
+<div class="toast" id="toast"></div>
+
+<script>
+// ---- dati di prova: nomi presi dai moduli cartacei, quantità e orari inventati ----
+const MODI = {
+  'mail-totali': { icona: '✉️', nome: 'Mail con i totali' },
+  'mail-modulo': { icona: '📄', nome: 'Modulo del fornitore via mail' },
+  'portale':     { icona: '🌐', nome: 'Portale online (robot)' },
+  'telefono':    { icona: '📞', nome: 'Telefono' },
+};
+
+const FORNITORI = [
+  { id: 'sabelli', nome: 'Sabelli', cat: 'Latticini', modo: 'mail-totali', giorni: [1, 3, 5], ora: '10:00',
+    indirizzo: 'Indirizzo da inserire',
+    prodotti: [
+      ['00117', 'Sfoglia di mozzarella (kg 1 x 2 pz)', '472'],
+      ['00396', 'Ricottine gr 100 x 2 (6 pz x imb)', '1396'],
+      ['00431', 'Provola aff.ta a filone kg 2 (2 pz x imb)', '6'],
+      ['00462', 'Ricotta carezza di latte in colap.ta kg 2', '21'],
+      ['00746', 'Ciliegine gr 200 T/AW', '499'],
+      ['00820', 'Stracciatella kg 1', '118'],
+      ['00822', 'Stracciatella gr 250 T/AW 5 pz x imb', '883'],
+      ['12480', 'Mozz. julienne Gran Menù', '12480'],
+      ['H0119', 'Giuncata a spiga "Sabelli" kg 1,5', '156'],
+      ['00087', 'Mascarpone kg 2', '101'],
+      ['S0400', 'Mozzarella Fior di Dolcezza busta gr 100', '400.S'],
+      ['00311', 'Mozzarella filone Gran Menù', '1178'],
+      ['00178', 'Mozz.lla Fior di G.Sasso gr 200 clippata', '770'],
+      ['00473', 'Ricotta Omog gr 250', '64'],
+      ['08480', 'Mozzarelle julienne kg 2,5 Natura Sinc.', '8480'],
+      ['00725', 'Burratina N. Archimede gr 100 T/AW', '725'],
+      ['07222', 'Burratina s/lattosio 125', '07222'],
+      ['00010', 'Nodini sfusi in vasch. 1 kg', '236'],
+      ['00727', 'Burratina affumicata gr 100 x 2 T/AW', '727'],
+      ['R8434', 'Mozzarelle sfuse gr 8 secchiello', '841'],
+      ['00014', 'Treccione di mozzarella kg 1', '451'],
+      ['R8412', 'Mozzar. Natura Sincera senza lattosio gr 125', '8412'],
+    ] },
+  { id: 'chiuro', nome: 'Latteria Chiuro', cat: 'Yogurt, burro, latte', modo: 'mail-modulo', giorni: [6], ora: '09:00',
+    indirizzo: 'Chiuro (SO)',
+    prodotti: [
+      ['35100', 'Yogurt Chiuro Valtellina naturale 150 g', ''],
+      ['35201', 'Yogurt Chiuro Valtellina albicocca 150 g', ''],
+      ['35202', 'Yogurt Chiuro Valtellina mela 150 g', ''],
+      ['35204', 'Yogurt Chiuro Valtellina mirtillo 150 g', ''],
+      ['35206', 'Yogurt Chiuro Valtellina frutti di bosco 150 g', ''],
+      ['35208', 'Yogurt Chiuro Valtellina fragola 150 g', ''],
+      ['35209', 'Yogurt Chiuro Valtellina ciliegia 150 g', ''],
+      ['35500', 'Yogurt Chiuro Valtellina naturale 5 kg', ''],
+      ['34320', 'AlpYo 500 g naturale', ''],
+      ['23500', 'Panna Ghiotta bianca 120 g', ''],
+      ['41001', 'Burro Chiuro 125 g', ''],
+      ['41002', 'Burro Chiuro 250 g', ''],
+      ['23010', 'Latte UHT P.S. 1000 ml Chiuro', ''],
+      ['23011', 'Latte UHT intero 1000 ml Chiuro', ''],
+    ] },
+  { id: 'favilla', nome: 'Favilla', cat: 'Pasta fresca', modo: 'telefono', giorni: [2, 5], ora: '08:30',
+    indirizzo: 'Indirizzo da inserire',
+    prodotti: [
+      ['151', 'Tortellini lusso x 1 kg', ''],
+      ['151', 'Quadratini prosciutto x 1 kg', ''],
+      ['490', 'Tortellini di carne x 0,250 kg', ''],
+      ['490', 'Quadratini prosciutto x 0,250 kg', ''],
+      ['58', 'Ravioli ricotta e spinaci x 0,500 kg', ''],
+      ['58', 'Tortelli casarecci x 0,500 kg', ''],
+      ['953', 'Tortelli spech. lucch. x 0,500 kg', ''],
+      ['149', 'Gnocchi Favilla x 0,500 kg', ''],
+    ] },
+  { id: 'montello', nome: 'Latteria Montello', cat: 'Formaggi freschi, gnocchi', modo: 'portale', giorni: [4], ora: '11:00',
+    indirizzo: 'Indirizzo da inserire',
+    prodotti: [
+      ['282', 'Stracchino Nonna Nani gr 200 x 8', '108'],
+      ['7304', 'Chicche di patate Nonna Rina gr 200 x 8', ''],
+      ['7204', 'Gnocchi di patate Nonna Rina gr 400 x 6', ''],
+    ] },
+  { id: 'kometa', nome: 'Kometa', cat: 'Da definire', modo: 'portale', giorni: [], ora: '10:00',
+    indirizzo: 'Indirizzo da inserire', prodotti: [] },
+];
+
+const CAMION = [1, 2, 3, 4];
+const GIORNI_SETT = ['lun', 'mar', 'mer', 'gio', 'ven', 'sab', 'dom'];
+
+// ---- stato, salvato nel browser ----
+const CHIAVE = 'grassi-ordini-bozza-v1';
+let S = JSON.parse(localStorage.getItem(CHIAVE) || 'null');
+if (!S) S = { ordini: {}, invii: {}, caricati: {}, seme: false };
+const salva = () => localStorage.setItem(CHIAVE, JSON.stringify(S));
+
+const iso = d => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+const daIso = s => { const [a, m, g] = s.split('-').map(Number); return new Date(a, m - 1, g); };
+const oggi = iso(new Date());
+const fornitore = id => FORNITORI.find(f => f.id === id);
+
+let selData = oggi;
+let selForn = 'sabelli';
+let meseVisto = (() => { const d = new Date(); return new Date(d.getFullYear(), d.getMonth(), 1); })();
+let camionSel = 1;
+
+// riempie qualche quantità di prova per oggi e domani, una volta sola
+if (!S.seme) {
+  const prova = {
+    sabelli: { 2: [0, 0, 1, 0], 3: [0, 6, 2, 0], 5: [0, 2, 0, 0], 9: [3, 2, 0, 1], 10: [0, 0, 0, 4], 15: [0, 8, 0, 0], 21: [1, 1, 1, 1] },
+    favilla: { 0: [6, 0, 1, 5], 2: [6, 18, 22, 10], 4: [6, 12, 22, 4], 5: [16, 6, 4, 6] },
+    chiuro: { 0: [1, 0, 2, 0], 1: [1, 0, 1, 0], 5: [0, 0, 1, 0], 10: [0, 2, 0, 3] },
+  };
+  for (const [fid, righe] of Object.entries(prova)) {
+    for (const [r, c] of Object.entries(righe)) {
+      ((S.ordini[oggi] ??= {})[fid] ??= {})[r] = { c, agg: 0 };
+    }
+  }
+  S.invii[`${oggi}|favilla`] = { stato: 'inviato', ora: '08:30' };
+  S.seme = true; salva();
+}
+
+// ---- calcoli ----
+function riga(data, fid, r) { return S.ordini[data]?.[fid]?.[r] || { c: [0, 0, 0, 0], agg: 0 }; }
+function totRiga(o) { return o.c.reduce((a, b) => a + (+b || 0), 0) + (+o.agg || 0); }
+function totFornitore(data, fid) {
+  const f = fornitore(fid); let tot = 0;
+  f.prodotti.forEach((_, r) => tot += totRiga(riga(data, fid, r)));
+  return tot;
+}
+function statoOrdine(data, fid) {
+  const inv = S.invii[`${data}|${fid}`];
+  if (inv?.stato === 'inviato') return 'inviato';
+  if (inv?.stato === 'programmato') return 'prog';
+  return totFornitore(data, fid) > 0 ? 'pronto' : 'vuoto';
+}
+const NOMI_STATO = { vuoto: 'da compilare', pronto: 'da inviare', prog: 'programmato', inviato: 'inviato' };
+
+// invii del giorno: quelli ricorrenti del fornitore + quelli fatti a mano
+function eventiGiorno(data) {
+  const gs = (daIso(data).getDay() + 6) % 7; // lun = 0
+  const lista = [];
+  for (const f of FORNITORI) {
+    const ricorrente = f.giorni.includes(gs + 1);
+    const inv = S.invii[`${data}|${f.id}`];
+    if (ricorrente || inv || totFornitore(data, f.id) > 0) {
+      lista.push({ f, ora: inv?.ora || f.ora, stato: statoOrdine(data, f.id) });
+    }
+  }
+  return lista.sort((a, b) => a.ora.localeCompare(b.ora));
+}
+
+// ---- disegno: fornitori ----
+function disegnaFornitori() {
+  const el = document.getElementById('listaFornitori');
+  el.innerHTML = FORNITORI.map(f => `
+    <button class="forn ${f.id === selForn ? 'attivo' : ''}" data-f="${f.id}">
+      <span class="icona">${MODI[f.modo].icona}</span>
+      <span><div class="nome">${f.nome}</div><div class="modo">${MODI[f.modo].nome}</div></span>
+      <span class="stato"><span class="pallino p-${statoOrdine(selData, f.id)}"></span></span>
+    </button>`).join('');
+  el.querySelectorAll('.forn').forEach(b => b.onclick = () => { selForn = b.dataset.f; disegnaTutto(); mostraMobile('foglio'); });
+}
+
+// ---- disegno: foglio d'ordine ----
+function disegnaFoglio() {
+  const f = fornitore(selForn);
+  const st = statoOrdine(selData, f.id);
+  const inv = S.invii[`${selData}|${f.id}`];
+  const dataLeggibile = daIso(selData).toLocaleDateString('it-IT', { weekday: 'long', day: 'numeric', month: 'long' });
+  let corpo;
+  if (!f.prodotti.length) {
+    corpo = `<div class="vuoto-catalogo">Catalogo di ${f.nome} non ancora caricato.<br>Serve il foglio prodotti o l'accesso al portale.</div>`;
+  } else {
+    const righe = f.prodotti.map((p, r) => {
+      const o = riga(selData, f.id, r); const t = totRiga(o);
+      return `<tr class="${t ? 'ha-qta' : ''}" data-r="${r}">
+        <td class="testo cod col-cod">${p[0]}</td>
+        <td class="testo prod">${p[1]}</td>
+        <td class="testo cod col-cod">${p[2]}</td>
+        ${CAMION.map((c, i) => `<td class="num camion"><input inputmode="numeric" data-r="${r}" data-c="${i}" value="${o.c[i] || ''}" aria-label="${p[1]} camion ${c}"></td>`).join('')}
+        <td class="num camion"><input inputmode="numeric" data-r="${r}" data-c="agg" value="${o.agg || ''}" aria-label="${p[1]} aggiunta"></td>
+        <td class="num tot">${t || ''}</td>
+      </tr>`;
+    }).join('');
+    const totCamion = CAMION.map((_, i) => f.prodotti.reduce((a, __, r) => a + (+riga(selData, f.id, r).c[i] || 0), 0));
+    const totAgg = f.prodotti.reduce((a, __, r) => a + (+riga(selData, f.id, r).agg || 0), 0);
+    corpo = `<div class="tabella-wrap"><table class="griglia">
+      <thead><tr>
+        <th class="col-cod">Cod.</th><th>Prodotto</th><th class="col-cod">Cod. Grassi</th>
+        ${CAMION.map(c => `<th class="num th-c${c}">🚚 ${c}</th>`).join('')}
+        <th class="num" title="Aggiunte fuori dai camion">+</th><th class="num">Tot</th>
+      </tr></thead>
+      <tbody>${righe}</tbody>
+      <tfoot><tr>
+        <td class="col-cod"></td><td>Totale cartoni</td><td class="col-cod"></td>
+        ${totCamion.map(t => `<td class="num">${t || ''}</td>`).join('')}
+        <td class="num">${totAgg || ''}</td><td class="num">${totFornitore(selData, f.id) || ''}</td>
+      </tr></tfoot>
+    </table></div>
+    <div class="nota-foglio">Si scrive come sul foglio: una colonna per camion, il totale si fa da solo. Invio e frecce per spostarsi.</div>`;
+  }
+  const testoStato = st === 'prog' ? `programmato alle ${inv.ora}` : st === 'inviato' ? `inviato alle ${inv.ora}` : NOMI_STATO[st];
+  document.getElementById('colFoglio').innerHTML = `
+    <div class="testa-foglio">
+      <div>
+        <div class="cat">${f.cat} · ordine di ${dataLeggibile}</div>
+        <h2>${f.nome}</h2>
+      </div>
+      <span class="badge">${MODI[f.modo].icona} ${MODI[f.modo].nome}</span>
+      <span class="badge"><span class="pallino p-${st}"></span> ${testoStato}</span>
+      <div class="azioni">
+        <button class="btn" id="btnCopia">Copia ordine precedente</button>
+        <button class="btn primario" id="btnInvio" ${f.prodotti.length ? '' : 'disabled'}>Prepara invio</button>
+      </div>
+    </div>
+    ${corpo}`;
+
+  document.getElementById('btnInvio').onclick = apriInvio;
+  document.getElementById('btnCopia').onclick = copiaPrecedente;
+  document.querySelectorAll('#colFoglio input').forEach(inp => {
+    inp.oninput = () => {
+      const r = +inp.dataset.r; const v = parseInt(inp.value.replace(/\D/g, ''), 10) || 0;
+      const o = structuredClone(riga(selData, selForn, r));
+      if (inp.dataset.c === 'agg') o.agg = v; else o.c[+inp.dataset.c] = v;
+      ((S.ordini[selData] ??= {})[selForn] ??= {})[r] = o;
+      salva();
+      // aggiorna solo totali e stati senza ridisegnare la griglia (resta il cursore)
+      const tr = inp.closest('tr'); const t = totRiga(o);
+      tr.querySelector('.tot').textContent = t || ''; tr.classList.toggle('ha-qta', !!t);
+      aggiornaPiede(); disegnaFornitori(); disegnaCalendario();
+    };
+    inp.onkeydown = e => muovi(e, inp);
+    inp.onfocus = () => inp.select();
+  });
+}
+
+function aggiornaPiede() {
+  const f = fornitore(selForn); const celle = document.querySelectorAll('#colFoglio tfoot td.num');
+  CAMION.forEach((_, i) => { const t = f.prodotti.reduce((a, __, r) => a + (+riga(selData, f.id, r).c[i] || 0), 0); celle[i].textContent = t || ''; });
+  const agg = f.prodotti.reduce((a, __, r) => a + (+riga(selData, f.id, r).agg || 0), 0);
+  celle[4].textContent = agg || ''; celle[5].textContent = totFornitore(selData, f.id) || '';
+}
+
+// spostamento come in Excel
+function muovi(e, inp) {
+  const cols = ['0', '1', '2', '3', 'agg'];
+  let r = +inp.dataset.r, c = cols.indexOf(inp.dataset.c);
+  if (e.key === 'Enter' || e.key === 'ArrowDown') r++;
+  else if (e.key === 'ArrowUp') r--;
+  else if (e.key === 'ArrowRight' && inp.selectionEnd === inp.value.length) c++;
+  else if (e.key === 'ArrowLeft' && inp.selectionStart === 0) c--;
+  else return;
+  e.preventDefault();
+  const dest = document.querySelector(`#colFoglio input[data-r="${r}"][data-c="${cols[c]}"]`);
+  if (dest) dest.focus();
+}
+
+function copiaPrecedente() {
+  const date = Object.keys(S.ordini).filter(d => d < selData && S.ordini[d][selForn]).sort();
+  const ultima = date.pop();
+  if (!ultima) return toast('Nessun ordine precedente per questo fornitore');
+  (S.ordini[selData] ??= {})[selForn] = structuredClone(S.ordini[ultima][selForn]);
+  salva(); disegnaTutto();
+  toast(`Copiato l'ordine del ${daIso(ultima).toLocaleDateString('it-IT')}`);
+}
+
+// ---- finestra di invio ----
+function righeOrdinate(fid) {
+  const f = fornitore(fid);
+  return f.prodotti.map((p, r) => ({ p, o: riga(selData, fid, r) })).filter(x => totRiga(x.o) > 0);
+}
+
+function apriInvio() {
+  const f = fornitore(selForn); const righe = righeOrdinate(f.id);
+  const dlg = document.getElementById('dlgInvio');
+  const dataIt = daIso(selData).toLocaleDateString('it-IT');
+  if (!righe.length) return toast('Ordine vuoto: inserisci almeno una quantità');
+  let anteprima = '';
+  if (f.modo === 'mail-totali') {
+    anteprima = `<div class="anteprima">
+      <div><b>A:</b> indirizzo ordini ${f.nome} <span class="tag">da chiedere</span></div>
+      <div><b>Oggetto:</b> Grassi Leopoldo sas — Ordine del ${dataIt}</div>
+      <table><tr><th>Prodotto</th><th class="n">Num. cartoni</th></tr>
+      ${righe.map(x => `<tr><td>${x.p[1]}</td><td class="n">${totRiga(x.o)}</td></tr>`).join('')}</table>
+      <p style="margin:10px 0 0">Cordiali saluti,<br>Grassi Leopoldo sas</p></div>`;
+  } else if (f.modo === 'mail-modulo') {
+    anteprima = `<div class="anteprima">
+      <div><b>A:</b> la mail indicata sul modulo di ${f.nome}</div>
+      <div><b>Allegato:</b> modulo ${f.nome} compilato (PDF), come quello cartaceo</div>
+      <table><tr><th>Cod.</th><th>Descrizione</th><th class="n">Totale</th></tr>
+      ${righe.map(x => `<tr><td>${x.p[0]}</td><td>${x.p[1]}</td><td class="n"><b>${totRiga(x.o)}</b></td></tr>`).join('')}</table>
+      <p style="margin:10px 0 0;color:var(--muto);font-size:12.5px">La divisione per camion resta interna: al fornitore va solo il totale.</p></div>`;
+  } else if (f.modo === 'portale') {
+    anteprima = `<div class="anteprima">
+      <div>All'ora scelta un robot apre il portale di ${f.nome} e fa da solo:</div>
+      <ol class="passi">
+        <li>accesso con le credenziali di Grassi <span class="tag">da avere</span></li>
+        <li>inserisce ${righe.length} prodotti con i totali qui sotto</li>
+        <li>si ferma prima di confermare e manda ad Andrea uno screenshot da approvare</li>
+      </ol>
+      <table><tr><th>Cod.</th><th>Prodotto</th><th class="n">Q.tà</th></tr>
+      ${righe.map(x => `<tr><td>${x.p[0]}</td><td>${x.p[1]}</td><td class="n">${totRiga(x.o)}</td></tr>`).join('')}</table></div>`;
+  } else {
+    anteprima = `<div class="anteprima">
+      <div>${f.nome} prende l'ordine per telefono: ecco la lista da leggere al telefono.</div>
+      <table><tr><th>Cod.</th><th>Prodotto</th><th class="n">Q.tà</th></tr>
+      ${righe.map(x => `<tr><td>${x.p[0]}</td><td>${x.p[1]}</td><td class="n">${totRiga(x.o)}</td></tr>`).join('')}</table>
+      <p style="margin:10px 0 0">Il calendario ricorda la telefonata all'ora scelta.</p></div>`;
+  }
+  const inv = S.invii[`${selData}|${f.id}`];
+  const tastoSubito = f.modo === 'telefono' ? 'Fatto, ho telefonato' : 'Invia adesso';
+  dlg.innerHTML = `
+    <div class="dlg-testa"><h3>${MODI[f.modo].icona} ${f.nome} — ${MODI[f.modo].nome}</h3>
+      <div class="cat" style="color:var(--muto);font-size:13px">Ordine del ${dataIt} · ${righe.length} prodotti · ${totFornitore(selData, f.id)} cartoni</div></div>
+    <div class="dlg-corpo">${anteprima}</div>
+    <div class="dlg-piede">
+      <label>Programma per le <input type="time" id="oraInvio" value="${inv?.ora || f.ora}"></label>
+      <button class="btn" id="btnProgramma">Programma</button>
+      <span class="spazio"></span>
+      <button class="btn" id="btnChiudi">Chiudi</button>
+      <button class="btn primario" id="btnSubito">${tastoSubito}</button>
+    </div>`;
+  dlg.showModal();
+  dlg.querySelector('#btnChiudi').onclick = () => dlg.close();
+  dlg.querySelector('#btnProgramma').onclick = () => {
+    const ora = dlg.querySelector('#oraInvio').value || f.ora;
+    S.invii[`${selData}|${f.id}`] = { stato: 'programmato', ora }; salva(); dlg.close(); disegnaTutto();
+    toast(`${f.nome}: invio programmato alle ${ora} (prova)`);
+  };
+  dlg.querySelector('#btnSubito').onclick = () => {
+    const ora = new Date().toTimeString().slice(0, 5);
+    S.invii[`${selData}|${f.id}`] = { stato: 'inviato', ora }; salva(); dlg.close(); disegnaTutto();
+    toast(`${f.nome}: segnato come inviato (prova, nessun invio reale)`);
+  };
+}
+
+// ---- calendario ----
+function disegnaCalendario() {
+  const anno = meseVisto.getFullYear(), mese = meseVisto.getMonth();
+  document.getElementById('meseTitolo').textContent = meseVisto.toLocaleDateString('it-IT', { month: 'long', year: 'numeric' });
+  const primo = new Date(anno, mese, 1); const inizio = new Date(primo);
+  inizio.setDate(1 - ((primo.getDay() + 6) % 7));
+  let html = GIORNI_SETT.map(g => `<div class="gs">${g}</div>`).join('');
+  for (let i = 0; i < 42; i++) {
+    const d = new Date(inizio); d.setDate(inizio.getDate() + i); const k = iso(d);
+    if (i >= 35 && d.getMonth() !== mese) break;
+    const ev = eventiGiorno(k);
+    const punti = ev.slice(0, 4).map(e => `<i class="${e.stato === 'inviato' ? 'ok' : ''}"></i>`).join('');
+    html += `<button class="giorno ${d.getMonth() !== mese ? 'fuori' : ''} ${k === oggi ? 'oggi' : ''} ${k === selData ? 'sel' : ''}" data-d="${k}">
+      ${d.getDate()}<span class="punti">${punti}</span></button>`;
+  }
+  const g = document.getElementById('grigliaMese'); g.innerHTML = html;
+  g.querySelectorAll('.giorno').forEach(b => b.onclick = () => { selData = b.dataset.d; disegnaTutto(); });
+
+  document.getElementById('titoloGiorno').textContent = daIso(selData).toLocaleDateString('it-IT', { weekday: 'long', day: 'numeric', month: 'long' });
+  const ev = eventiGiorno(selData);
+  document.getElementById('eventi').innerHTML = ev.length ? ev.map(e => `
+    <button class="evento" data-f="${e.f.id}">
+      <span class="ora">${e.ora}</span>
+      <span><b>${e.f.nome}</b><div class="det">${MODI[e.f.modo].icona} ${MODI[e.f.modo].nome}</div></span>
+      <span class="st st-${e.stato}">${NOMI_STATO[e.stato]}</span>
+    </button>`).join('') : '<div class="det" style="color:var(--muto);padding:4px 2px">Nessun ordine previsto in questo giorno.</div>';
+  document.querySelectorAll('#eventi .evento').forEach(b => b.onclick = () => { selForn = b.dataset.f; disegnaTutto(); mostraMobile('foglio'); });
+}
+
+// ---- vista camion (per gli autisti, pensata per il telefono) ----
+function disegnaCamion() {
+  const fermate = FORNITORI.map(f => ({
+    f, voci: f.prodotti.map((p, r) => ({ p, r, q: +riga(selData, f.id, r).c[camionSel - 1] || 0 })).filter(v => v.q > 0),
+  })).filter(x => x.voci.length);
+  const car = S.caricati[`${selData}|${camionSel}`] || {};
+  const totVoci = fermate.reduce((a, x) => a + x.voci.length, 0);
+  const fatte = fermate.reduce((a, x) => a + x.voci.filter(v => car[`${x.f.id}-${v.r}`]).length, 0);
+  const totCartoni = fermate.reduce((a, x) => a + x.voci.reduce((b, v) => b + v.q, 0), 0);
+
+  document.getElementById('vistaCamion').innerHTML = `
+    <div class="riga-data">
+      <label>Giorno <input type="date" id="dataCamion" value="${selData}"></label>
+      <span style="color:var(--muto);font-size:13px">${daIso(selData).toLocaleDateString('it-IT', { weekday: 'long' })}</span>
+    </div>
+    <div class="scelta-camion">
+      ${CAMION.map(c => `<button class="${c === camionSel ? 'attivo' : ''}" data-c="${c}" style="${c === camionSel ? `color:var(--c${c})` : ''}"><b>${c}</b>camion</button>`).join('')}
+    </div>
+    ${fermate.length ? `
+      <div style="display:flex;justify-content:space-between;font-size:14px">
+        <span><b>${fermate.length}</b> fornitori · <b>${totCartoni}</b> cartoni</span><span>${fatte}/${totVoci} caricati</span>
+      </div>
+      <div class="progresso"><div style="width:${totVoci ? fatte / totVoci * 100 : 0}%"></div></div>
+      <div style="height:10px"></div>
+      ${fermate.map((x, i) => `
+        <div class="tappa">
+          <div class="tappa-testa">
+            <span class="n">${i + 1}</span>
+            <div><h3>${x.f.nome}</h3><div class="ind">${x.f.indirizzo}</div></div>
+            <div class="link">
+              <a href="https://www.openstreetmap.org/search?query=${encodeURIComponent(x.f.nome)}" target="_blank" rel="noopener">🧭 Strada</a>
+            </div>
+          </div>
+          ${x.voci.map(v => { const k = `${x.f.id}-${v.r}`; return `
+            <div class="voce ${car[k] ? 'fatto' : ''}" data-k="${k}" role="checkbox" aria-checked="${!!car[k]}" tabindex="0">
+              <span class="check">${car[k] ? '✓' : ''}</span>
+              <span class="nome-voce">${v.p[1]}</span>
+              <span class="qta">${v.q} <small>ct</small></span>
+            </div>`; }).join('')}
+        </div>`).join('')}`
+    : `<div class="vuoto-camion">Nessun ritiro per il camion ${camionSel} in questo giorno.</div>`}
+  `;
+  document.getElementById('dataCamion').onchange = e => { if (e.target.value) { selData = e.target.value; disegnaTutto(); } };
+  document.querySelectorAll('.scelta-camion button').forEach(b => b.onclick = () => { camionSel = +b.dataset.c; disegnaCamion(); });
+  document.querySelectorAll('.voce').forEach(v => {
+    const tocca = () => {
+      const chiave = `${selData}|${camionSel}`; const m = (S.caricati[chiave] ??= {});
+      m[v.dataset.k] = !m[v.dataset.k]; salva(); disegnaCamion();
+    };
+    v.onclick = tocca; v.onkeydown = e => { if (e.key === ' ' || e.key === 'Enter') { e.preventDefault(); tocca(); } };
+  });
+}
+
+// ---- navigazione ----
+let vista = 'ordini';
+function impostaVista(v) {
+  vista = v;
+  document.getElementById('vistaOrdini').hidden = v !== 'ordini';
+  document.getElementById('vistaCamion').hidden = v !== 'camion';
+  document.querySelectorAll('.viste button').forEach(b => b.classList.toggle('attiva', b.dataset.vista === v));
+  disegnaTutto();
+}
+function mostraMobile(quale) {
+  if (quale === 'camion') { impostaVista('camion'); }
+  else {
+    if (vista !== 'ordini') impostaVista('ordini'); else disegnaTutto();
+    document.getElementById('colFoglio').classList.toggle('nascosto-mobile', quale !== 'foglio');
+    document.getElementById('colFornitori').classList.toggle('nascosto-mobile', quale !== 'foglio');
+    document.getElementById('colCalendario').classList.toggle('nascosto-mobile', quale !== 'calendario');
+  }
+  document.querySelectorAll('#navMobile button').forEach(b => b.classList.toggle('attiva', b.dataset.m === quale));
+  if (window.matchMedia('(max-width: 760px)').matches) window.scrollTo(0, 0);
+}
+document.querySelectorAll('.viste button').forEach(b => b.onclick = () => impostaVista(b.dataset.vista));
+document.querySelectorAll('#navMobile button').forEach(b => b.onclick = () => mostraMobile(b.dataset.m));
+document.getElementById('mesePrec').onclick = () => { meseVisto.setMonth(meseVisto.getMonth() - 1); disegnaCalendario(); };
+document.getElementById('meseSucc').onclick = () => { meseVisto.setMonth(meseVisto.getMonth() + 1); disegnaCalendario(); };
+
+function disegnaTutto() {
+  if (vista === 'camion') return disegnaCamion();
+  disegnaFornitori(); disegnaFoglio(); disegnaCalendario();
+}
+
+let timerToast;
+function toast(msg) {
+  const t = document.getElementById('toast'); t.textContent = msg; t.classList.add('su');
+  clearTimeout(timerToast); timerToast = setTimeout(() => t.classList.remove('su'), 2600);
+}
+
+// sul telefono si parte dal foglio; ?vista=camion apre direttamente la parte autisti
+const par = new URLSearchParams(location.search);
+if (par.get('vista') === 'camion') { mostraMobile('camion'); }
+else { mostraMobile(par.get('m') || 'foglio'); }
+</script>
+</body>
+</html>

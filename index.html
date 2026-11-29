@@ -471,8 +471,16 @@ function eventiGiorno(data) {
   for (const f of FORNITORI) {
     const ricorrente = f.giorni.includes(gs + 1);
     const inv = S.invii[`${data}|${f.id}`];
-    if (ricorrente || inv || totFornitore(data, f.id) > 0) {
-      lista.push({ f, ora: inv?.ora || f.ora, stato: statoOrdine(data, f.id) });
+    const spostato = inv?.giorno && inv.giorno !== data; // invio programmato per un altro giorno
+    if (!spostato && (ricorrente || inv || totFornitore(data, f.id) > 0)) {
+      lista.push({ f, ora: inv?.ora || f.ora, stato: statoOrdine(data, f.id), ordine: data });
+    }
+  }
+  // ordini di altri giorni con l'invio programmato proprio per questo giorno
+  for (const [k, inv] of Object.entries(S.invii)) {
+    const [dOrdine, fid] = k.split('|');
+    if (dOrdine !== data && inv.giorno === data) {
+      lista.push({ f: fornitore(fid), ora: inv.ora, stato: statoOrdine(dOrdine, fid), ordine: dOrdine });
     }
   }
   return lista.sort((a, b) => a.ora.localeCompare(b.ora));
@@ -528,7 +536,8 @@ function disegnaFoglio() {
     </table></div>
     <div class="nota-foglio">Si scrive come sul foglio: una colonna per camion, il totale si fa da solo. Invio e frecce per spostarsi.</div>`;
   }
-  const testoStato = st === 'prog' ? `programmato alle ${inv.ora}` : st === 'inviato' ? `inviato alle ${inv.ora}` : NOMI_STATO[st];
+  const giornoBreve = inv?.giorno ? daIso(inv.giorno).toLocaleDateString('it-IT', { weekday: 'short', day: 'numeric', month: 'short' }) : '';
+  const testoStato = st === 'prog' ? `programmato ${giornoBreve ? giornoBreve + ' ' : ''}alle ${inv.ora}` : st === 'inviato' ? `inviato alle ${inv.ora}` : NOMI_STATO[st];
   document.getElementById('colFoglio').innerHTML = `
     <div class="testa-foglio">
       <div>
@@ -643,7 +652,8 @@ function apriInvio() {
       <div class="cat" style="color:var(--muto);font-size:13px">Ordine del ${dataIt} · ${righe.length} prodotti · ${totFornitore(selData, f.id)} cartoni</div></div>
     <div class="dlg-corpo">${anteprima}</div>
     <div class="dlg-piede">
-      <label>Programma per le <input type="time" id="oraInvio" value="${inv?.ora || f.ora}"></label>
+      <label>Programma per il <input type="date" id="giornoInvio" value="${inv?.giorno || selData}"></label>
+      <label>alle <input type="time" id="oraInvio" value="${inv?.ora || f.ora}"></label>
       <button class="btn" id="btnProgramma">Programma</button>
       <span class="spazio"></span>
       <button class="btn" id="btnChiudi">Chiudi</button>
@@ -653,12 +663,13 @@ function apriInvio() {
   dlg.querySelector('#btnChiudi').onclick = () => dlg.close();
   dlg.querySelector('#btnProgramma').onclick = () => {
     const ora = dlg.querySelector('#oraInvio').value || f.ora;
-    S.invii[`${selData}|${f.id}`] = { stato: 'programmato', ora }; salva(); dlg.close(); disegnaTutto();
-    toast(`${f.nome}: invio programmato alle ${ora} (prova)`);
+    const giorno = dlg.querySelector('#giornoInvio').value || selData;
+    S.invii[`${selData}|${f.id}`] = { stato: 'programmato', giorno, ora }; salva(); dlg.close(); disegnaTutto();
+    toast(`${f.nome}: invio programmato il ${daIso(giorno).toLocaleDateString('it-IT')} alle ${ora} (prova)`);
   };
   dlg.querySelector('#btnSubito').onclick = () => {
     const ora = new Date().toTimeString().slice(0, 5);
-    S.invii[`${selData}|${f.id}`] = { stato: 'inviato', ora }; salva(); dlg.close(); disegnaTutto();
+    S.invii[`${selData}|${f.id}`] = { stato: 'inviato', giorno: oggi, ora }; salva(); dlg.close(); disegnaTutto();
     toast(`${f.nome}: segnato come inviato (prova, nessun invio reale)`);
   };
 }
@@ -684,12 +695,12 @@ function disegnaCalendario() {
   document.getElementById('titoloGiorno').textContent = daIso(selData).toLocaleDateString('it-IT', { weekday: 'long', day: 'numeric', month: 'long' });
   const ev = eventiGiorno(selData);
   document.getElementById('eventi').innerHTML = ev.length ? ev.map(e => `
-    <button class="evento" data-f="${e.f.id}">
+    <button class="evento" data-f="${e.f.id}" data-o="${e.ordine}">
       <span class="ora">${e.ora}</span>
       <span><b>${e.f.nome}</b><div class="det">${MODI[e.f.modo].icona} ${MODI[e.f.modo].nome}</div></span>
       <span class="st st-${e.stato}">${NOMI_STATO[e.stato]}</span>
     </button>`).join('') : '<div class="det" style="color:var(--muto);padding:4px 2px">Nessun ordine previsto in questo giorno.</div>';
-  document.querySelectorAll('#eventi .evento').forEach(b => b.onclick = () => { selForn = b.dataset.f; disegnaTutto(); mostraMobile('foglio'); });
+  document.querySelectorAll('#eventi .evento').forEach(b => b.onclick = () => { selForn = b.dataset.f; selData = b.dataset.o; disegnaTutto(); mostraMobile('foglio'); });
 }
 
 // ---- vista camion (per gli autisti, pensata per il telefono) ----

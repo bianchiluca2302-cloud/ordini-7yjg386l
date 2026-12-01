@@ -150,8 +150,6 @@
     border: 1.5px dashed var(--bordo); border-radius: 10px; background: transparent; color: var(--verde-2); font-weight: 600;
   }
   .btn-aggiungi:hover { background: var(--verde-chiaro); }
-  @keyframes appena { from { background: #fff1b8; } to { background: inherit; } }
-  .griglia tr.appena td { animation: appena 1.6s ease-out; }
   .vuoto-catalogo { padding: 30px; text-align: center; color: var(--muto); }
   .nota-foglio { font-size: 12.5px; color: var(--muto); margin-top: 8px; flex: none; }
 
@@ -400,7 +398,7 @@
   }
   /* sul touch l'hover resta dopo il tocco: non deve cancellare lo sfondo di fornitore attivo e giorno selezionato */
   @media (hover: none) { .forn:not(.attivo):hover, .giorno:not(.sel):hover { background: transparent; } }
-  @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+  @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; } }
 
   /* ===== GRAFICA VETRO CHIARO, come il portale dello Studio Navale Orsini: sfondo bianco, riquadri di vetro,
      testo scuro, un solo colore forte (verde) per l'azione principale; verde = inviato, ambra = da inviare, rosso = errore ===== */
@@ -416,17 +414,16 @@
   :focus-visible { outline: 2px solid #2f7a52; outline-offset: 2px; }
   * { scrollbar-color: rgba(31,61,43,.3) transparent; }
 
-  /* testata: pillola di vetro */
+  /* testata: verde pieno, lo stesso del programma */
   header.top {
-    margin: 12px 12px 10px; border-radius: 18px; padding: 12px 18px; background: rgba(255,255,255,.62); color: var(--testo);
-    border: 1px solid var(--bordo); box-shadow: 0 8px 30px rgba(31,61,43,.10);
-    backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
+    margin: 12px 12px 10px; border-radius: 18px; padding: 12px 18px; background: #1f3d2b; color: #fff; border: 0;
+    box-shadow: 0 8px 24px rgba(31,61,43,.30);
   }
   header.top h1 { font-weight: 650; letter-spacing: -.01em; }
-  header.top .sub { color: var(--muto); opacity: 1; }
-  .viste { background: transparent; gap: 6px; padding: 0; }
-  .viste button { background: rgba(255,255,255,.8); color: var(--muto); border: 1px solid var(--bordo); padding: 7px 18px; font-weight: 500; }
-  .viste button.attiva { background: linear-gradient(135deg, #4aa777, var(--accento) 45%, var(--accento2)); color: #fff; border-color: transparent; font-weight: 600; box-shadow: var(--neon); }
+  header.top .sub { color: #fff; opacity: .75; }
+  .viste { background: rgba(255,255,255,.12); gap: 0; padding: 3px; }
+  .viste button { background: transparent; color: #fff; border: 0; padding: 6px 16px; font-weight: 500; }
+  .viste button.attiva { background: #fff; color: #1f3d2b; font-weight: 600; box-shadow: none; }
   .avviso-bozza { margin: 0 12px 12px; border: 0; border-radius: 12px; background: rgba(245,158,11,.13); color: #92400e; }
 
   /* tre colonne = tre riquadri di vetro */
@@ -447,20 +444,14 @@
   .filtro-stati button { background: rgba(255,255,255,.8); border-color: var(--bordo); color: var(--muto); transition: background-color 160ms var(--ease), border-color 160ms var(--ease); }
   .filtro-stati button.attivo { background: linear-gradient(135deg, #4aa777, var(--accento) 50%, var(--accento2)); border-color: transparent; color: #fff; box-shadow: 0 4px 14px -4px rgba(31,61,43,.5); }
 
-  /* tasti: pillole; il blu pieno solo per l'azione principale */
-  .btn { border-radius: 999px; border-color: var(--bordo); background: rgba(255,255,255,.9); color: var(--testo); padding: 8px 18px; transition: background-color 160ms var(--ease), border-color 160ms var(--ease), color 160ms var(--ease), transform 160ms var(--ease); }
+  /* tasti: pillole; il verde pieno solo per l'azione principale (l'hover e' nel blocco MOVIMENTO) */
+  .btn { border-radius: 999px; border-color: var(--bordo); background: rgba(255,255,255,.9); color: var(--testo); padding: 8px 18px; }
   .btn.lieve { background: transparent; border-color: transparent; color: var(--blu); }
-  .btn.primario { background: linear-gradient(135deg, #4aa777, var(--accento) 50%, var(--accento2)); color: #fff; border-color: transparent; box-shadow: var(--neon); }
+  .btn.primario { background: linear-gradient(135deg, #4aa777, var(--accento) 50%, var(--accento2)) border-box; color: #fff; border-color: transparent; box-shadow: var(--neon); }
   .btn:disabled { background: rgba(31,61,43,.07); color: #8d9a90; border-color: var(--bordo); box-shadow: none; cursor: default; }
-  .btn:active:not(:disabled) { transform: scale(.97); }
   @media (hover: hover) {
     .forn:not(.attivo):hover, .giorno:not(.sel):hover { background: var(--tinta); }
-    .btn:hover:not(:disabled) { border-color: rgba(47,122,82,.55); color: #1f3d2b; background: #fff; }
-    .btn.lieve:hover:not(:disabled) { background: var(--tinta); border-color: transparent; }
-    .btn.primario:hover:not(:disabled) { background: linear-gradient(135deg, #5bb98a, #3a8c61 50%, #234c36); color: #fff; }
-    .filtro-stati button:not(.attivo):hover { background: #fff; border-color: rgba(47,122,82,.5); }
     .evento:hover { border-color: rgba(47,122,82,.5); }
-    .btn-aggiungi:hover { background: var(--tinta); }
   }
 
   /* foglio d'ordine */
@@ -475,7 +466,6 @@
   .griglia input:focus { background: #eef5f0; box-shadow: inset 0 0 0 2px var(--accento); }
   .griglia tr.riga-nuova td { background: #fff; }
   .btn-aggiungi { border-color: rgba(47,122,82,.45); color: var(--blu); border-radius: 999px; transition: background-color 160ms var(--ease); }
-  @keyframes appena { from { background: rgba(47,122,82,.18); } to { background: inherit; } }
 
   /* calendario */
   .mese button { background: var(--tinta); border-radius: 999px; color: var(--blu); }
@@ -526,7 +516,68 @@
   .controlli .liv-attenzione { background: rgba(245,158,11,.13); }
   .tag { background: rgba(47,122,82,.1); color: var(--blu); }
   .toast { background: #1f3d2b; border-radius: 14px; box-shadow: 0 12px 30px rgba(11,31,92,.35); }
-  @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) { header.top, dialog { background: #fff; } }
+  @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) { dialog { background: #fff; } }
+
+  /* ===== MOVIMENTO, come il portale di Orsini: entrata a cascata, tasti con anello che cresce e luce che passa,
+     cambi animati (stato, riga nuova, giorno scelto, spunta), badge che pulsa. Niente scale sui tasti: il testo resta nitido ===== */
+  :root { --molla: cubic-bezier(.34,1.56,.64,1); --verde-luce: linear-gradient(135deg, #4aa777, #2f7a52 50%, #1f3d2b) border-box;
+          --verde-hover: linear-gradient(135deg, #5bb98a, #3a8c61 50%, #234c36) border-box; }
+  @keyframes ent { from { opacity: 0; transform: translateY(18px) scale(.975); } to { opacity: 1; transform: none; } }
+  @keyframes entra { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+  @keyframes pop { 0% { transform: scale(.8); opacity: .3; } 60% { transform: scale(1.08); opacity: 1; } 100% { transform: scale(1); } }
+  @keyframes lampo { from { background-color: #bfe6cf; } }
+  @keyframes impulso { 0%, 100% { box-shadow: 0 0 0 0 rgba(180,83,9,.65); } 60% { box-shadow: 0 0 0 8px rgba(180,83,9,0); } }
+  @keyframes luce { from { background-position: -150% 0, 0 0; } to { background-position: 250% 0, 0 0; } }
+  @keyframes sale { from { transform: translateY(100%); } to { transform: none; } }
+  @keyframes appare { from { opacity: 0; } to { opacity: 1; } }
+
+  header.top, .avviso-bozza { animation: ent 700ms var(--ease) backwards; }
+  .avviso-bozza { animation-delay: 80ms; }
+  .fornitori { animation: ent 700ms var(--ease) 140ms backwards; }
+  .foglio { animation: ent 700ms var(--ease) 220ms backwards; }
+  .calendario { animation: ent 700ms var(--ease) 300ms backwards; }
+  main.camion { animation: ent 600ms var(--ease) backwards; }
+  .ent { animation: ent 650ms var(--ease) backwards; animation-delay: calc(var(--i, 0) * 55ms + 120ms); }
+  .anim { animation: entra 280ms var(--ease) both; }
+  .anim-pop { animation: pop 360ms var(--ease) both; }
+  tr.anim-riga td { animation: lampo 1200ms ease-out; }
+  .anim-lampo { animation: lampo 1100ms ease-out; }
+
+  /* il numero delle cose da inviare pulsa */
+  .filtro-stati button b { display: inline-grid; place-items: center; min-width: 20px; height: 20px; padding: 0 6px; margin-left: 6px;
+    border-radius: 999px; background: var(--tinta); color: var(--testo); font-size: 12px; }
+  .filtro-stati button.attivo b { background: rgba(255,255,255,.25); color: #fff; }
+  .filtro-stati button b.ping { background: var(--ambra); color: #fff; animation: impulso 2.4s ease-out infinite; }
+
+  /* finestre: entrano da sole; sul telefono salgono dal basso, quella del prodotto resta al centro */
+  dialog[open] { animation: ent 260ms var(--ease); }
+  dialog[open]::backdrop { animation: appare 220ms ease-out; }
+
+  /* pillole: il testo resta fermo, cresce solo il fondo (anello di 3px) */
+  .btn, .filtro-stati button, .btn-aggiungi, .mese button, .tappa-testa .link a, .viste button, .scelta-camion button {
+    -webkit-text-stroke: 0 currentColor;
+    transition: box-shadow 260ms var(--molla), background-color 160ms var(--ease), border-color 160ms var(--ease), color 160ms var(--ease),
+      margin 240ms var(--molla), border-width 240ms var(--molla), min-height 240ms var(--molla), -webkit-text-stroke-width 200ms var(--ease); }
+  .btn.primario, .filtro-stati button.attivo { border: 1px solid transparent; }
+  .filtro-stati button.attivo { background: var(--verde-luce); box-shadow: 0 6px 16px -4px rgba(31,61,43,.4); }
+  @media (hover: hover) {
+    /* pillole chiare: fondo bianco pieno, il bordo sparisce e ricompare 3px piu' fuori */
+    .btn:not(.primario):not(.lieve):hover:not(:disabled), .filtro-stati button:not(.attivo):hover, .btn-aggiungi:hover,
+    .mese button:hover, .tappa-testa .link a:hover, .scelta-camion button:not(.attivo):hover {
+      background: #fff; border-color: #fff; color: var(--accento2); -webkit-text-stroke: .45px currentColor;
+      box-shadow: 0 0 0 3px #fff, 0 0 0 4px rgba(47,122,82,.55), 0 4px 14px rgba(31,61,43,.12); }
+    .btn.lieve:hover:not(:disabled) { background: var(--tinta); border-color: transparent; -webkit-text-stroke: .45px currentColor; box-shadow: 0 0 0 3px var(--tinta); }
+    .viste button:not(.attiva):hover { background: rgba(255,255,255,.22); -webkit-text-stroke: .45px currentColor; box-shadow: 0 0 0 3px rgba(255,255,255,.22); }
+    .viste button.attiva:hover { -webkit-text-stroke: .45px currentColor; box-shadow: 0 0 0 3px #fff, 0 6px 18px rgba(0,0,0,.22); }
+    /* pillole verdi: la scatola cresce di 3px per lato (bordo + margine negativo), il fondo la copre tutta; luce che passa una volta */
+    .btn.primario:hover:not(:disabled), .filtro-stati button.attivo:hover {
+      background: linear-gradient(105deg, transparent 38%, rgba(255,255,255,.5) 50%, transparent 62%) -150% 0 / 60% 100% no-repeat border-box, var(--verde-hover);
+      border-width: 4px; margin: -3px; box-shadow: 0 11px 26px rgba(31,61,43,.40); -webkit-text-stroke: .45px currentColor;
+      animation: luce 750ms cubic-bezier(.4,0,.2,1) 1; }
+    .btn.primario:hover:not(:disabled) { min-height: 46px; }
+    .filtro-stati button.attivo:hover { min-height: 34px; }
+    .btn:disabled:hover { box-shadow: none; -webkit-text-stroke: 0; }
+  }
 
   @media (max-width: 1150px) {
     main.ordini { flex: none; }
@@ -543,7 +594,9 @@
     .nav-mobile { background: rgba(255,255,255,.82); border-top: 1px solid var(--bordo); backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px); }
     .nav-mobile button.attiva { color: var(--accento2); }
     dialog { border-radius: 22px 22px 0 0; }
+    dialog[open] { animation: sale 320ms var(--ease); }
     dialog.centro { border-radius: 22px; }
+    dialog.centro[open] { animation: ent 260ms var(--ease); }
   }
 </style>
 </head>
@@ -706,6 +759,38 @@ S.prodAggiunti ??= {};
 for (const [fid, lista] of Object.entries(S.prodAggiunti)) FORNITORI.find(f => f.id === fid)?.prodotti.push(...lista);
 const salva = () => localStorage.setItem(CHIAVE, JSON.stringify(S));
 
+// ---- movimento: si anima solo quello che cambia, mai a ogni ridisegno ----
+const senzaMovimento = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
+const anima = (el, cls) => {
+  if (!el || senzaMovimento()) return;
+  el.classList.remove(cls); void el.offsetWidth; el.classList.add(cls);
+  const fine = e => { if (e.target !== el) return; el.classList.remove(cls); el.removeEventListener('animationend', fine); };
+  el.addEventListener('animationend', fine);
+};
+// entrata a cascata: solo quando cambia la vista (fornitore, giorno, camion), non a ogni tasto battuto
+const chiaviCascata = { lista: '', foglio: '', camion: '' };
+function cascata() {
+  const lavori = [];
+  // si applica un fotogramma dopo, sul disegno finale: la vista a volte si ridisegna due volte di seguito
+  const parti = (sel, max, da = 0) => lavori.push(() => document.querySelectorAll(sel).forEach((el, i) => {
+    if (i >= max) return;
+    el.style.setProperty('--i', i + da); el.classList.remove('ent'); void el.offsetWidth; el.classList.add('ent');
+    const fine = e => { if (e.target !== el) return; el.classList.remove('ent'); el.removeEventListener('animationend', fine); };
+    el.addEventListener('animationend', fine);
+  }));
+  const cambia = (nome, k) => { if (chiaviCascata[nome] === k) return false; chiaviCascata[nome] = k; return !senzaMovimento(); };
+  if (vista === 'camion') {
+    if (cambia('camion', `${selData}|${camionSel}`)) parti('#vistaCamion .riga-data, #vistaCamion .scelta-camion, #vistaCamion .tappa', 8);
+  } else {
+    if (cambia('lista', selData)) { parti('#listaFornitori .forn', 8); parti('#eventi .evento', 6); }
+    if (cambia('foglio', `${selForn}|${selData}`)) { parti('#colFoglio .testa-foglio', 1); parti('#colFoglio tbody tr[data-r]', 10, 1); }
+  }
+  if (lavori.length) requestAnimationFrame(() => lavori.forEach(f => f()));
+}
+// stati cambiati dall'ultimo disegno (per far "scoppiare" la pillola giusta); si svuota appena finiti i disegni
+const statoVisto = {}; let cambiati = new Set();
+let giornoVisto = null, ultimoSpunto = null;
+
 const iso = d => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
 const daIso = s => { const [a, m, g] = s.split('-').map(Number); return new Date(a, m - 1, g); };
 const oggi = iso(new Date());
@@ -782,7 +867,10 @@ function testoStatoBreve(fid) {
 }
 function disegnaFornitori() {
   const stati = FORNITORI.map(f => statoOrdine(selData, f.id));
-  const chip = (k, nome, n) => `<button data-s="${k}" class="${filtroStato === k ? 'attivo' : ''}">${nome}<b>${n}</b></button>`;
+  cambiati = new Set();
+  FORNITORI.forEach((f, i) => { const k = `${selData}|${f.id}`; if (statoVisto[k] !== undefined && statoVisto[k] !== stati[i]) cambiati.add(f.id); statoVisto[k] = stati[i]; });
+  setTimeout(() => { cambiati = new Set(); }, 0);
+  const chip = (k, nome, n) => `<button data-s="${k}" class="${filtroStato === k ? 'attivo' : ''}">${nome}<b${k === 'pronto' && n ? ' class="ping"' : ''}>${n}</b></button>`;
   const fs = document.getElementById('filtroStati');
   fs.innerHTML = chip('tutti', 'Tutti', FORNITORI.length) +
     Object.keys(NOMI_STATO).map(k => chip(k, NOMI_STATO[k], stati.filter(s => s === k).length)).join('');
@@ -800,6 +888,7 @@ function disegnaFornitori() {
   el.insertAdjacentHTML('beforeend', `<button class="forn nuovo" id="btnNuovoForn"><span class="icona">${ic('piu')}</span><span class="testo"><span class="nome">Aggiungi fornitore</span></span></button>`);
   el.querySelectorAll('.forn[data-f]').forEach(b => b.onclick = () => { selForn = b.dataset.f; disegnaTutto(); mostraMobile('foglio'); });
   document.getElementById('btnNuovoForn').onclick = apriNuovoFornitore;
+  cambiati.forEach(id => anima(el.querySelector(`.forn[data-f="${id}"] .pill-st`), 'anim-pop'));
 }
 
 // ---- disegno: foglio d'ordine ----
@@ -857,14 +946,13 @@ function disegnaFoglio() {
       </div>
       <div class="azioni">
         <button class="btn lieve" id="btnCopia">Copia ordine precedente</button>
-        <button class="btn lieve" id="btnVedi" ${f.prodotti.length ? '' : 'disabled'}>Vedi cosa succede</button>
         <button class="btn primario" id="btnInvio" ${f.prodotti.length ? '' : 'disabled'}>Prepara invio</button>
       </div>
     </div>
     ${corpo}`;
 
-  document.getElementById('btnInvio').onclick = () => apriInvio(false);
-  document.getElementById('btnVedi').onclick = () => apriInvio(true);
+  document.getElementById('btnInvio').onclick = () => apriInvio();
+  if (cambiati.has(f.id)) anima(document.querySelector('#colFoglio .testa-foglio .pill-st'), 'anim-pop');
   document.getElementById('btnCopia').onclick = copiaPrecedente;
   document.getElementById('btnNuovoProd').onclick = apriNuovoProdotto;
   document.querySelectorAll('#colFoglio input').forEach(inp => {
@@ -877,6 +965,7 @@ function disegnaFoglio() {
       // aggiorna solo totali e stati senza ridisegnare la griglia (resta il cursore)
       const tr = inp.closest('tr'); const t = totRiga(o);
       tr.querySelector('.tot').textContent = t || ''; tr.classList.toggle('ha-qta', !!t);
+      anima(tr.querySelector('.tot'), 'anim-lampo');
       aggiornaPiede(); disegnaFornitori(); disegnaCalendario();
     };
     inp.onkeydown = e => muovi(e, inp);
@@ -914,7 +1003,7 @@ function apriNuovoProdotto() {
     if (!S.extra.includes(f)) (S.prodAggiunti[f.id] ??= []).push(p);
     salva(); dlg.close(); disegnaTutto();
     const tr = document.querySelector(`#colFoglio tr[data-r="${f.prodotti.length - 1}"]`);
-    if (tr) { tr.scrollIntoView({ block: 'center', behavior: 'smooth' }); tr.classList.add('appena'); }
+    if (tr) { tr.scrollIntoView({ block: 'center', behavior: 'smooth' }); anima(tr, 'anim'); anima(tr, 'anim-riga'); }
     toast(`${p[1]} aggiunto in fondo alla lista`);
   };
   dlg.showModal(); q('#pNome').focus();
@@ -1006,7 +1095,7 @@ function copioneChiamata(f, righe, dataIt) {
     `Prodotti: ${lista}. In tutto ${tot} cartoni. Mi può confermare l'ordine e l'orario di consegna?`;
 }
 
-function apriInvio(soloVista = false) {
+function apriInvio() {
   const f = fornitore(selForn); const righe = righeOrdinate(f.id);
   const dlg = document.getElementById('dlgInvio');
   const dataIt = daIso(selData).toLocaleDateString('it-IT');
@@ -1053,10 +1142,7 @@ function apriInvio(soloVista = false) {
     <div class="dlg-testa"><h3>${MODI[f.modo].icona} ${f.nome} — ${MODI[f.modo].nome}</h3>
       <div class="cat" style="color:var(--muto);font-size:13px">Ordine del ${dataIt} · ${righe.length} prodotti · ${totFornitore(selData, f.id)} cartoni</div></div>
     <div class="dlg-corpo">${anteprima}${controlli}</div>
-    ${soloVista ? `<div class="dlg-piede">
-      <p class="nota" style="margin:0">Solo anteprima: non parte nessun invio e non si programma nulla.</p>
-      <div class="dlg-azioni"><button class="btn primario" id="btnChiudi">Chiudi</button></div>
-    </div>` : `<div class="dlg-piede">
+    <div class="dlg-piede">
       <div class="quando">
         <span class="et">Programma per il</span>
         <input type="date" id="giornoInvio" aria-label="Giorno dell'invio" value="${inv?.giorno || selData}">
@@ -1067,10 +1153,9 @@ function apriInvio(soloVista = false) {
         <button class="btn" id="btnChiudi">Chiudi</button>
         <button class="btn primario" id="btnSubito">${tastoSubito}</button>
       </div>
-    </div>`}`;
+    </div>`;
   dlg.showModal();
   dlg.querySelector('#btnChiudi').onclick = () => dlg.close();
-  if (soloVista) return;
   dlg.querySelector('#btnProgramma').onclick = () => {
     const ora = dlg.querySelector('#oraInvio').value || f.ora;
     const giorno = dlg.querySelector('#giornoInvio').value || selData;
@@ -1307,6 +1392,9 @@ function disegnaCalendario() {
       <span class="st st-${e.stato}">${NOMI_STATO[e.stato]}</span>
     </button>`).join('') : '<div class="det" style="color:var(--muto);padding:4px 2px">Nessun ordine previsto in questo giorno.</div>';
   document.querySelectorAll('#eventi .evento').forEach(b => b.onclick = () => { selForn = b.dataset.f; selData = b.dataset.o; disegnaTutto(); mostraMobile('foglio'); });
+  cambiati.forEach(id => document.querySelectorAll(`#eventi .evento[data-f="${id}"] .st`).forEach(el => anima(el, 'anim-pop')));
+  if (giornoVisto !== null && giornoVisto !== selData) anima(g.querySelector('.giorno.sel'), 'anim-pop');
+  giornoVisto = selData;
 }
 
 // ---- vista camion (per gli autisti, pensata per il telefono) ----
@@ -1356,16 +1444,18 @@ function disegnaCamion() {
   document.querySelectorAll('.voce').forEach(v => {
     const tocca = () => {
       const chiave = `${selData}|${camionSel}`; const m = (S.caricati[chiave] ??= {});
-      m[v.dataset.k] = !m[v.dataset.k]; salva(); disegnaCamion();
+      m[v.dataset.k] = !m[v.dataset.k]; ultimoSpunto = v.dataset.k; salva(); disegnaCamion();
     };
     v.onclick = tocca; v.onkeydown = e => { if (e.key === ' ' || e.key === 'Enter') { e.preventDefault(); tocca(); } };
   });
+  if (ultimoSpunto) { anima(document.querySelector(`.voce[data-k="${ultimoSpunto}"] .check`), 'anim-pop'); ultimoSpunto = null; }
+  cascata();
 }
 
 // ---- navigazione ----
 let vista = 'ordini';
 function impostaVista(v) {
-  vista = v;
+  vista = v; chiaviCascata.lista = chiaviCascata.foglio = chiaviCascata.camion = '';
   document.getElementById('vistaOrdini').hidden = v !== 'ordini';
   document.getElementById('vistaCamion').hidden = v !== 'camion';
   document.querySelectorAll('.viste button').forEach(b => b.classList.toggle('attiva', b.dataset.vista === v));
@@ -1390,6 +1480,7 @@ document.getElementById('meseSucc').onclick = () => { meseVisto.setMonth(meseVis
 function disegnaTutto() {
   if (vista === 'camion') return disegnaCamion();
   disegnaFornitori(); disegnaFoglio(); disegnaCalendario();
+  cascata();
 }
 
 let timerToast;

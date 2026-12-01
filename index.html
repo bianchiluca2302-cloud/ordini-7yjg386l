@@ -250,8 +250,15 @@
   .camion-foglio { background: #fff; border: 1px solid var(--bordo); border-radius: 16px; overflow: hidden; }
   .camion-foglio .nota-foglio { padding: 0 16px 16px; }
   .griglia-camion { width: 100%; }
-  .griglia-camion td.num, .griglia-camion th.num { width: 96px; }
-  .griglia-camion input { height: 48px; font-size: 20px; }
+  .griglia.griglia-camion td.num, .griglia.griglia-camion th.num { width: 136px; min-width: 136px; padding: 0 8px; }
+  .griglia.griglia-camion td.camion { border-left: 0; }
+  .griglia.griglia-camion td.testo { padding: 16px 16px; font-size: 16px; }
+  .griglia.griglia-camion td.num { padding: 8px 16px 8px 8px; }
+  .griglia.griglia-camion input { height: 56px; width: 100%; font-size: 26px; font-weight: 700; border: 2px solid #d9d3c5; border-radius: 16px; background: #fbfaf6; }
+  .griglia.griglia-camion input:focus { border-color: var(--ambra); background: #fff8d9; box-shadow: none; }
+  .griglia-camion tr.ha-qta input { border-color: var(--verde-2); background: var(--verde-chiaro); color: var(--verde); }
+  .griglia-camion tfoot td { font-size: 17px; padding: 16px; }
+  .griglia-camion tfoot td.num { text-align: center; padding: 16px 8px; }
   .cod-sotto { font-size: 12px; color: var(--muto); font-weight: 400; }
   main.storico { width: 100%; max-width: 1200px; margin: 0 auto; padding: 24px 16px 96px; }
   main.storico > h2 { margin: 0 0 16px; }

@@ -203,6 +203,8 @@
   .festa-riga { font-weight: 600; color: #c0392b; margin: 0 0 8px; }
   .avviso-consegna { margin-top: 8px; padding: 8px 16px; border-radius: 12px; background: #fff4d6; color: #6b4600; font-size: 13px; }
   .btn-rotella.acceso { background: var(--verde); color: #fff; }
+  .avviso-modifica p { margin: 0 0 8px; }
+  .opz-foglio { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; }
   .avviso-modifica { margin: 0 0 8px; padding: 8px 16px; border-radius: 12px; background: #eaf4ee; color: var(--verde); font-size: 13px; }
   .griglia td.modif { padding: 0; background: #fffdf5; }
   .griglia td.modif input { text-align: left; padding: 0 8px; font-size: 14px; }
@@ -773,6 +775,7 @@
 <dialog id="dlgInvio" aria-label="Invio dell'ordine"></dialog>
 <dialog id="dlgNuovo" aria-label="Nuovo fornitore"></dialog>
 <dialog id="dlgForn" class="centro" aria-label="Impostazioni del fornitore"></dialog>
+<dialog id="dlgProdotti" class="centro" aria-label="Aggiungi prodotti da foto o elenco"></dialog>
 <div class="toast" id="toast"></div>
 <div id="stampa" aria-hidden="true"></div>
 
@@ -1139,7 +1142,14 @@ function disegnaFoglio() {
         <button class="btn lieve btn-rotella ${modificaFoglio ? 'acceso' : ''}" id="btnImp" aria-pressed="${modificaFoglio}" aria-label="Impostazioni del foglio di ${esc(f.nome.replace(/&amp;/g, '&'))}" title="Modifica il foglio: prodotti, nomi, codici">${ic('rotella')}${modificaFoglio ? ' Fine' : ''}</button>
       </div>
     </div>
-    ${modificaFoglio ? '<div class="avviso-modifica">Stai modificando il foglio: scrivi nome e codici nelle celle, ✕ toglie la riga, «Aggiungi riga» in fondo. Si salva da solo. Premi «Fine» quando hai finito.</div>' : ''}
+    ${modificaFoglio ? `<div class="avviso-modifica">
+      <p>Stai modificando il foglio: scrivi nome e codici nelle celle, ✕ toglie la riga, «Aggiungi riga» in fondo. Si salva da solo. Premi «Fine» quando hai finito.</p>
+      <div class="opz-foglio">
+        <span>Colonne sul foglio:</span>
+        <label class="chk"><input type="checkbox" id="oCod" ${f.col?.cod !== false ? 'checked' : ''}> Codice del fornitore</label>
+        <label class="chk"><input type="checkbox" id="oGrassi" ${f.col?.grassi !== false ? 'checked' : ''}> Codice Grassi</label>
+        <button type="button" class="btn" id="oElenco">${ic('su')} Aggiungi prodotti da foto o elenco</button>
+      </div></div>` : ''}
     ${corpo}`;
 
   document.getElementById('btnInvio').onclick = () => apriInvio();
@@ -1153,13 +1163,19 @@ function disegnaFoglio() {
   };
   document.getElementById('btnImp2')?.addEventListener('click', nuovaRiga);
   document.getElementById('btnNuovaRiga')?.addEventListener('click', nuovaRiga);
+  document.getElementById('oElenco')?.addEventListener('click', () => apriAggiungiProdotti(f));
+  [['oCod', 'cod'], ['oGrassi', 'grassi']].forEach(([id, k]) => document.getElementById(id)?.addEventListener('change', e => {
+    f.col = { ...f.col, [k]: e.target.checked };
+    if (!S.extra.includes(f)) S.modifiche[f.id] = { ...S.modifiche[f.id], col: { ...f.col } };
+    salva(); disegnaFoglio();
+  }));
   document.getElementById('btnStampa')?.addEventListener('click', () => stampaFoglio(f));
   document.querySelectorAll('#colFoglio .del-riga').forEach(b => b.onclick = () => {
     const r = +b.dataset.del; const nome = f.prodotti[r][1] || 'Riga vuota';
     eliminaProdotto(f, r); disegnaTutto(); toast(`${nome} tolto dal foglio`);
   });
   const CAMPI = { cod: 0, nome: 1, gr: 2 };
-  document.querySelectorAll('#colFoglio input').forEach(inp => {
+  document.querySelectorAll('#colFoglio .griglia input').forEach(inp => {
     if (inp.dataset.c in CAMPI) { // nome e codici del prodotto
       inp.oninput = () => { f.prodotti[+inp.dataset.r][CAMPI[inp.dataset.c]] = esc(inp.value.trim()); salvaProdotti(f); };
       inp.onkeydown = e => muovi(e, inp); inp.onfocus = () => inp.select();
@@ -1597,9 +1613,8 @@ function apriImpostazioniFornitore(fid) {
     giorni: [...f.giorni], ora: f.ora,
     col: { cod: f.col?.cod !== false, grassi: f.col?.grassi !== false },
     rit: { indirizzo: '', m1: '', m2: '', p1: '', p2: '', gio: [], ...f.ritiro, ...(f.ritiro ? { indirizzo: unesc(f.ritiro.indirizzo || ''), gio: [...(f.ritiro.gio || [])] } : {}) },
-    file: { camion: [], invio: [], altro: [] }, testo: '' };
+  };
   const q = s => dlg.querySelector(s);
-  const nProd = () => leggiProdotti(G.testo).length;
 
   const disegna = () => {
     const [et, ph, ty] = CONTATTO[G.modo];
@@ -1636,35 +1651,6 @@ function apriImpostazioniFornitore(fid) {
           <div class="campo"><span>Pomeriggio: aperto dalle / alle <em>(vuoto se chiuso)</em></span>
             <div class="riga-az"><input id="gP1" type="time" value="${G.rit.p1}" aria-label="Pomeriggio, apertura"><input id="gP2" type="time" value="${G.rit.p2}" aria-label="Pomeriggio, chiusura"></div></div>
 
-          <h4 class="sez">Foglio dei prodotti</h4>
-          <fieldset class="campo"><span>Colonne sul foglio</span>
-            <label class="chk"><input type="checkbox" id="gCod" ${G.col.cod ? 'checked' : ''}> Codice del fornitore</label>
-            <label class="chk"><input type="checkbox" id="gGrassi" ${G.col.grassi ? 'checked' : ''}> Codice Grassi</label>
-            <p class="nota">Le colonne dei camion 1-4, la revisione e il totale ci sono sempre.</p></fieldset>
-
-          <h4 class="sez">Aggiungi prodotti da elenco</h4>
-          ${RUOLI_FILE.map(r => `
-            <div class="zona">
-              <h4>${r.titolo}</h4><p>${r.testo}</p>
-              <div class="riga-az">
-                <button type="button" class="btn" data-sfoglia="${r.k}" data-tipo="cam">${ic('foto')} ${G.file[r.k].length ? `Scatta la pagina ${G.file[r.k].length + 1}` : 'Scatta foto'}</button>
-                <button type="button" class="btn" data-sfoglia="${r.k}" data-tipo="file">${ic('su')} Scegli file</button>
-              </div>
-              <input type="file" accept="image/*" capture="environment" hidden data-file="${r.k}" data-tipo="cam">
-              <input type="file" accept="image/*,application/pdf" multiple hidden data-file="${r.k}" data-tipo="file">
-              <div class="miniature">${G.file[r.k].map((x, i) => `
-                <div class="mini">${x.url ? `<img src="${x.url}" alt="Pagina ${i + 1}: ${esc(x.nome)}">` : `<div class="mini-file">${ic('file')}<span>${esc(x.nome)}</span></div>`}
-                  <span class="pg">${i + 1}</span>
-                  <span class="az">
-                    <button type="button" data-az="su" data-r="${r.k}" data-i="${i}" aria-label="Sposta prima la pagina ${i + 1}">‹</button>
-                    <button type="button" data-az="del" data-r="${r.k}" data-i="${i}" aria-label="Togli la pagina ${i + 1}">✕</button>
-                    <button type="button" data-az="giu" data-r="${r.k}" data-i="${i}" aria-label="Sposta dopo la pagina ${i + 1}">›</button>
-                  </span></div>`).join('')}</div>
-            </div>`).join('')}
-          <p class="nota" style="margin:0 0 10px">Nella bozza le foto non vengono lette: nella versione vera il sistema ti propone l'elenco dei prodotti da correggere. Qui sotto lo scrivi o lo incolli tu (anche da Excel).</p>
-          <label class="campo"><span>Prodotti, uno per riga</span>
-            <textarea id="gProd" rows="5" placeholder="codice ; descrizione ; codice Grassi">${esc(G.testo)}</textarea></label>
-          <div class="riga-az"><button type="button" class="btn" id="gEsempio">Metti righe d'esempio</button><span class="nota" id="gConta" aria-live="polite">${nProd() ? `${nProd()} ${nProd() === 1 ? 'prodotto riconosciuto' : 'prodotti riconosciuti'}` : ''}</span></div>
         </div>
         <div class="dlg-piede">
           <div class="dlg-azioni"><button type="button" class="btn" id="gAnnulla">Annulla</button><button class="btn primario" id="gSalva">Salva</button></div>
@@ -1696,22 +1682,6 @@ function apriImpostazioniFornitore(fid) {
     });
     q('#gRIndirizzo').oninput = e => { G.rit.indirizzo = e.target.value; };
     [['m1', '#gM1'], ['m2', '#gM2'], ['p1', '#gP1'], ['p2', '#gP2']].forEach(([k, id]) => q(id).oninput = e => { G.rit[k] = e.target.value; });
-    q('#gCod').onchange = e => { G.col.cod = e.target.checked; };
-    q('#gGrassi').onchange = e => { G.col.grassi = e.target.checked; };
-    dlg.querySelectorAll('[data-sfoglia]').forEach(b => b.onclick = () =>
-      dlg.querySelector(`input[data-file=${b.dataset.sfoglia}][data-tipo=${b.dataset.tipo}]`).click());
-    dlg.querySelectorAll('input[data-file]').forEach(inp => inp.onchange = () => {
-      [...inp.files].forEach(fl => G.file[inp.dataset.file].push({ nome: fl.name, url: fl.type.startsWith('image/') ? URL.createObjectURL(fl) : '' }));
-      disegna();
-    });
-    dlg.querySelectorAll('[data-az]').forEach(b => b.onclick = () => {
-      const lista = G.file[b.dataset.r], i = +b.dataset.i;
-      if (b.dataset.az === 'del') { if (lista[i].url) URL.revokeObjectURL(lista[i].url); lista.splice(i, 1); }
-      else { const j = b.dataset.az === 'su' ? i - 1 : i + 1; if (j >= 0 && j < lista.length) [lista[i], lista[j]] = [lista[j], lista[i]]; }
-      disegna();
-    });
-    q('#gProd').oninput = e => { G.testo = e.target.value; const n = nProd(); q('#gConta').textContent = n ? `${n} ${n === 1 ? 'prodotto riconosciuto' : 'prodotti riconosciuti'}` : ''; };
-    q('#gEsempio').onclick = () => { G.testo = '001 ; Prodotto di prova A ; A01\n002 ; Prodotto di prova B ; A02\n003 ; Prodotto di prova C ; A03'; disegna(); };
     q('#gAnnulla').onclick = () => dlg.close();
     q('#gElimina').onclick = conferma;
     q('#fForn').onsubmit = e => { e.preventDefault(); if (G.nome.trim()) salvaModifiche(); };
@@ -1722,16 +1692,11 @@ function apriImpostazioniFornitore(fid) {
     const m = { nome: esc(G.nome.trim()), cat: esc(G.cat.trim()) || 'Da definire', modo: G.modo, giorni: [...G.giorni].sort(), ora: G.ora || '10:00',
       indirizzo: esc(G.contatto.trim()) || 'Da inserire',
       col: { ...G.col }, ritiro: { ...G.rit, indirizzo: esc(G.rit.indirizzo.trim()), gio: [...G.rit.gio].sort() } };
-    const nuovi = leggiProdotti(G.testo).map(r => r.map(esc));
-    const nomiFile = Object.fromEntries(Object.entries(G.file).map(([k, v]) => [k, [...(f.allegati?.[k] || []), ...v.map(x => esc(x.nome))]]));
-    if (Object.values(nomiFile).some(l => l.length)) m.allegati = nomiFile;
     Object.assign(f, m);
     if (!S.extra.includes(f)) S.modifiche[f.id] = { ...S.modifiche[f.id], ...m };
-    if (nuovi.length) { f.prodotti.push(...nuovi); salvaProdotti(f); }
     salva(); dlg.close(); disegnaTutto();
-    toast(nuovi.length ? `${f.nome}: salvato, ${nuovi.length} ${nuovi.length === 1 ? 'prodotto aggiunto' : 'prodotti aggiunti'} in fondo` : `${f.nome}: impostazioni salvate`);
+    toast(`${f.nome}: impostazioni salvate`);
   };
-  dlg.onclose = () => Object.values(G.file).flat().forEach(x => x.url && URL.revokeObjectURL(x.url));
 
   // la conferma sostituisce il contenuto della stessa finestra (niente finestre del browser)
   const conferma = () => {
@@ -1765,6 +1730,75 @@ function apriImpostazioniFornitore(fid) {
 
   disegna();
   dlg.showModal();
+}
+
+// ---- aggiungere prodotti da foto o da elenco (dalla rotellina del foglio) ----
+function apriAggiungiProdotti(f) {
+  const dlg = document.getElementById('dlgProdotti'); const q = s => dlg.querySelector(s);
+  const G = { file: { camion: [], invio: [], altro: [] }, testo: '' };
+  const nProd = () => leggiProdotti(G.testo).length;
+  const disegna = () => {
+    dlg.innerHTML = `
+      <form method="dialog" id="fProdotti">
+        <div class="dlg-testa"><h3>Aggiungi prodotti a ${f.nome}</h3></div>
+        <div class="dlg-corpo">
+          <p class="nota" style="margin:0 0 8px">Ora ${f.prodotti.length} ${f.prodotti.length === 1 ? 'prodotto' : 'prodotti'}. Quelli nuovi finiscono in fondo alla lista.</p>
+          ${RUOLI_FILE.map(r => `
+            <div class="zona">
+              <h4>${r.titolo}</h4><p>${r.testo}</p>
+              <div class="riga-az">
+                <button type="button" class="btn" data-sfoglia="${r.k}" data-tipo="cam">${ic('foto')} ${G.file[r.k].length ? `Scatta la pagina ${G.file[r.k].length + 1}` : 'Scatta foto'}</button>
+                <button type="button" class="btn" data-sfoglia="${r.k}" data-tipo="file">${ic('su')} Scegli file</button>
+              </div>
+              <input type="file" accept="image/*" capture="environment" hidden data-file="${r.k}" data-tipo="cam">
+              <input type="file" accept="image/*,application/pdf" multiple hidden data-file="${r.k}" data-tipo="file">
+              <div class="miniature">${G.file[r.k].map((x, i) => `
+                <div class="mini">${x.url ? `<img src="${x.url}" alt="Pagina ${i + 1}: ${esc(x.nome)}">` : `<div class="mini-file">${ic('file')}<span>${esc(x.nome)}</span></div>`}
+                  <span class="pg">${i + 1}</span>
+                  <span class="az">
+                    <button type="button" data-az="su" data-r="${r.k}" data-i="${i}" aria-label="Sposta prima la pagina ${i + 1}">‹</button>
+                    <button type="button" data-az="del" data-r="${r.k}" data-i="${i}" aria-label="Togli la pagina ${i + 1}">✕</button>
+                    <button type="button" data-az="giu" data-r="${r.k}" data-i="${i}" aria-label="Sposta dopo la pagina ${i + 1}">›</button>
+                  </span></div>`).join('')}</div>
+            </div>`).join('')}
+          <p class="nota" style="margin:0 0 10px">Nella bozza le foto non vengono lette: nella versione vera il sistema ti propone l'elenco dei prodotti da correggere. Qui sotto lo scrivi o lo incolli tu (anche da Excel).</p>
+          <label class="campo"><span>Prodotti, uno per riga</span>
+            <textarea id="pProd" rows="6" placeholder="codice ; descrizione ; codice Grassi">${esc(G.testo)}</textarea></label>
+          <div class="riga-az"><button type="button" class="btn" id="pEsempio">Metti righe d'esempio</button><span class="nota" id="pConta" aria-live="polite">${nProd() ? `${nProd()} ${nProd() === 1 ? 'prodotto riconosciuto' : 'prodotti riconosciuti'}` : ''}</span></div>
+        </div>
+        <div class="dlg-piede"><div class="dlg-azioni"><button type="button" class="btn" id="pAnnulla">Annulla</button><button class="btn primario" id="pSalva">Aggiungi</button></div></div>
+      </form>`;
+    dlg.querySelectorAll('[data-sfoglia]').forEach(b => b.onclick = () =>
+      dlg.querySelector(`input[data-file=${b.dataset.sfoglia}][data-tipo=${b.dataset.tipo}]`).click());
+    dlg.querySelectorAll('input[data-file]').forEach(inp => inp.onchange = () => {
+      [...inp.files].forEach(fl => G.file[inp.dataset.file].push({ nome: fl.name, url: fl.type.startsWith('image/') ? URL.createObjectURL(fl) : '' }));
+      disegna();
+    });
+    dlg.querySelectorAll('[data-az]').forEach(b => b.onclick = () => {
+      const lista = G.file[b.dataset.r], i = +b.dataset.i;
+      if (b.dataset.az === 'del') { if (lista[i].url) URL.revokeObjectURL(lista[i].url); lista.splice(i, 1); }
+      else { const j = b.dataset.az === 'su' ? i - 1 : i + 1; if (j >= 0 && j < lista.length) [lista[i], lista[j]] = [lista[j], lista[i]]; }
+      disegna();
+    });
+    q('#pProd').oninput = e => { G.testo = e.target.value; const n = nProd(); q('#pConta').textContent = n ? `${n} ${n === 1 ? 'prodotto riconosciuto' : 'prodotti riconosciuti'}` : ''; };
+    q('#pEsempio').onclick = () => { G.testo = '001 ; Prodotto di prova A ; A01\n002 ; Prodotto di prova B ; A02\n003 ; Prodotto di prova C ; A03'; disegna(); };
+    q('#pAnnulla').onclick = () => dlg.close();
+    q('#fProdotti').onsubmit = e => {
+      e.preventDefault();
+      const nuovi = leggiProdotti(G.testo).map(r => r.map(esc));
+      const nomiFile = Object.fromEntries(Object.entries(G.file).map(([k, v]) => [k, [...(f.allegati?.[k] || []), ...v.map(x => esc(x.nome))]]));
+      if (Object.values(nomiFile).some(l => l.length)) { f.allegati = nomiFile; if (!S.extra.includes(f)) S.modifiche[f.id] = { ...S.modifiche[f.id], allegati: nomiFile }; }
+      if (nuovi.length) { f.prodotti.push(...nuovi); salvaProdotti(f); } else salva();
+      dlg.close(); disegnaTutto();
+      if (nuovi.length) {
+        const tr = document.querySelector(`#colFoglio tr[data-r="${f.prodotti.length - 1}"]`);
+        if (tr) { tr.scrollIntoView({ block: 'center', behavior: 'smooth' }); anima(tr, 'anim-riga'); }
+        toast(`${nuovi.length} ${nuovi.length === 1 ? 'prodotto aggiunto' : 'prodotti aggiunti'} in fondo`);
+      }
+    };
+  };
+  dlg.onclose = () => Object.values(G.file).flat().forEach(x => x.url && URL.revokeObjectURL(x.url));
+  disegna(); dlg.showModal();
 }
 
 // ---- calendario ----

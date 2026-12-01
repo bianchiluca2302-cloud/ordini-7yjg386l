@@ -89,6 +89,25 @@
     background: #eef2ec; color: var(--verde-2);
   }
   .icona .ic { width: 18px; height: 18px; }
+  /* riga del fornitore = il tasto che lo apre + i tre puntini delle impostazioni (due tasti vicini, mai uno dentro l'altro) */
+  .forn-riga { position: relative; display: block; }
+  .forn-riga .forn { padding-right: 46px; }
+  .forn-menu {
+    position: absolute; top: 50%; right: 8px; transform: translateY(-50%); width: 34px; height: 34px; border: 0; border-radius: 50%;
+    background: transparent; color: var(--muto); display: grid; place-items: center; padding: 0;
+    transition: background-color 160ms ease, color 160ms ease;
+  }
+  .forn-menu .ic { stroke-width: 3.2; width: 20px; height: 20px; }
+  .forn-menu:hover, .forn-menu:focus-visible { background: rgba(31,61,43,.1); color: var(--verde-2); }
+  #dlgForn { width: min(560px, 94vw); }
+  .sez { margin: 22px 0 10px; padding-top: 16px; border-top: 1px solid var(--bordo); font-size: 16px; }
+  .campo select {
+    padding: 10px 12px; border: 1px solid var(--bordo); border-radius: 12px; background: #fff; font-size: 16px; min-height: 44px; width: 100%;
+  }
+  .btn.pericolo { color: var(--rosso); border-color: color-mix(in srgb, var(--rosso) 40%, transparent); }
+  .btn.pericolo:hover:not(:disabled) { background: color-mix(in srgb, var(--rosso) 10%, #fff); border-color: var(--rosso); color: var(--rosso); }
+  .btn.pericolo.pieno { background: var(--rosso); border-color: var(--rosso); color: #fff; }
+  .btn.pericolo.pieno:hover:not(:disabled) { background: #8f1d17; color: #fff; }
   .forn.nuovo { color: var(--verde-2); font-weight: 600; border-top: 1px dashed var(--bordo); margin-top: 6px; }
   .forn.nuovo .icona { background: var(--verde-chiaro); }
   .pallino { width: 9px; height: 9px; border-radius: 50%; display: inline-block; }
@@ -568,7 +587,7 @@
       box-shadow: 0 0 0 3px #fff, 0 0 0 4px rgba(47,122,82,.55), 0 4px 14px rgba(31,61,43,.12); }
     .btn.lieve:hover:not(:disabled) { background: var(--tinta); border-color: transparent; -webkit-text-stroke: .45px currentColor; box-shadow: 0 0 0 3px var(--tinta); }
     .viste button:not(.attiva):hover { background: rgba(255,255,255,.22); -webkit-text-stroke: .45px currentColor; box-shadow: 0 0 0 3px rgba(255,255,255,.22); }
-    .viste button.attiva:hover { -webkit-text-stroke: .45px currentColor; box-shadow: 0 0 0 3px #fff, 0 6px 18px rgba(0,0,0,.22); }
+    .viste button.attiva:hover { box-shadow: 0 0 0 3px #fff, 0 6px 18px rgba(0,0,0,.22); }
     /* pillole verdi: la scatola cresce di 3px per lato (bordo + margine negativo), il fondo la copre tutta; luce che passa una volta */
     .btn.primario:hover:not(:disabled), .filtro-stati button.attivo:hover {
       background: linear-gradient(105deg, transparent 38%, rgba(255,255,255,.5) 50%, transparent 62%) -150% 0 / 60% 100% no-repeat border-box, var(--verde-hover);
@@ -577,6 +596,8 @@
     .btn.primario:hover:not(:disabled) { min-height: 46px; }
     .filtro-stati button.attivo:hover { min-height: 34px; }
     .btn:disabled:hover { box-shadow: none; -webkit-text-stroke: 0; }
+    /* i numeri sono gia' in grassetto: il contorno li impasta */
+    .filtro-stati button b, .scelta-camion button b { -webkit-text-stroke: 0; }
   }
 
   @media (max-width: 1150px) {
@@ -584,6 +605,9 @@
     .calendario { border: 1px solid var(--bordo); }
   }
   @media (max-width: 760px) {
+    .forn-riga { flex: none; scroll-snap-align: start; }
+    .forn-riga .forn { padding-right: 38px; scroll-snap-align: none; }
+    .forn-menu { right: 4px; width: 30px; height: 30px; }
     header.top { margin: 8px 8px 8px; padding: 10px 14px; padding-top: max(10px, env(safe-area-inset-top)); }
     .avviso-bozza { margin: 0 8px 8px; }
     main.ordini { padding: 0 8px 84px; }
@@ -648,6 +672,7 @@
 <dialog id="dlgInvio" aria-label="Invio dell'ordine"></dialog>
 <dialog id="dlgNuovo" aria-label="Nuovo fornitore"></dialog>
 <dialog id="dlgProdotto" class="centro" aria-label="Nuovo prodotto"></dialog>
+<dialog id="dlgForn" class="centro" aria-label="Impostazioni del fornitore"></dialog>
 <div class="toast" id="toast"></div>
 
 <script>
@@ -664,6 +689,7 @@ const ICONE = {
   piu: '<path d="M12 5v14M5 12h14"/>',
   su: '<path d="M12 16V5M7.5 9.5 12 5l4.5 4.5M5 19h14"/>',
   foto: '<path d="M4 8h3l1.5-2.5h7L17 8h3v11H4z"/><circle cx="12" cy="13.5" r="3.5"/>',
+  punti: '<path d="M12 5h.01M12 12h.01M12 19h.01"/>',
 };
 const ic = n => `<svg class="ic" viewBox="0 0 24 24" aria-hidden="true">${ICONE[n]}</svg>`;
 document.querySelectorAll('[data-ic]').forEach(e => { e.innerHTML = ic(e.dataset.ic); });
@@ -754,7 +780,10 @@ let S = JSON.parse(localStorage.getItem(CHIAVE) || 'null');
 if (!S) S = { ordini: {}, invii: {}, caricati: {}, seme: false };
 S.extra ??= []; // fornitori aggiunti a mano
 FORNITORI.push(...S.extra);
-// prodotti aggiunti a mano ai fornitori di prova (quelli dei fornitori aggiunti stanno gia' in S.extra)
+// impostazioni cambiate a mano ai fornitori di prova e fornitori di prova eliminati (quelli aggiunti a mano si cambiano in S.extra)
+S.modifiche ??= {}; S.eliminati ??= [];
+for (const [fid, m] of Object.entries(S.modifiche)) { const f = FORNITORI.find(x => x.id === fid); if (f) Object.assign(f, m); }
+for (const fid of S.eliminati) { const i = FORNITORI.findIndex(x => x.id === fid); if (i >= 0) FORNITORI.splice(i, 1); }// prodotti aggiunti a mano ai fornitori di prova (quelli dei fornitori aggiunti stanno gia' in S.extra)
 S.prodAggiunti ??= {};
 for (const [fid, lista] of Object.entries(S.prodAggiunti)) FORNITORI.find(f => f.id === fid)?.prodotti.push(...lista);
 const salva = () => localStorage.setItem(CHIAVE, JSON.stringify(S));
@@ -797,7 +826,7 @@ const oggi = iso(new Date());
 const fornitore = id => FORNITORI.find(f => f.id === id);
 
 let selData = oggi;
-let selForn = 'sabelli';
+let selForn = FORNITORI.some(f => f.id === 'sabelli') ? 'sabelli' : FORNITORI[0].id;
 let meseVisto = (() => { const d = new Date(); return new Date(d.getFullYear(), d.getMonth(), 1); })();
 let camionSel = 1;
 
@@ -878,15 +907,19 @@ function disegnaFornitori() {
 
   const el = document.getElementById('listaFornitori');
   el.innerHTML = FORNITORI.filter((f, i) => filtroStato === 'tutti' || stati[i] === filtroStato).map(f => `
-    <button class="forn ${f.id === selForn ? 'attivo' : ''}" data-f="${f.id}">
-      <span class="icona">${MODI[f.modo].icona}</span>
-      <span class="testo">
-        <div class="riga-nome"><span class="nome">${f.nome}</span><span class="pill-st st-${statoOrdine(selData, f.id)}">${testoStatoBreve(f.id)}</span></div>
-        <div class="modo">${MODI[f.modo].nome}</div>
-      </span>
-    </button>`).join('') || '<div class="nota" style="padding:10px 14px">Nessun fornitore in questo stato.</div>';
+    <div class="forn-riga">
+      <button class="forn ${f.id === selForn ? 'attivo' : ''}" data-f="${f.id}">
+        <span class="icona">${MODI[f.modo].icona}</span>
+        <span class="testo">
+          <div class="riga-nome"><span class="nome">${f.nome}</span><span class="pill-st st-${statoOrdine(selData, f.id)}">${testoStatoBreve(f.id)}</span></div>
+          <div class="modo">${MODI[f.modo].nome}</div>
+        </span>
+      </button>
+      <button class="forn-menu" data-menu="${f.id}" aria-label="Impostazioni di ${esc(f.nome.replace(/&amp;/g, '&'))}" title="Impostazioni">${ic('punti')}</button>
+    </div>`).join('') || '<div class="nota" style="padding:10px 14px">Nessun fornitore in questo stato.</div>';
   el.insertAdjacentHTML('beforeend', `<button class="forn nuovo" id="btnNuovoForn"><span class="icona">${ic('piu')}</span><span class="testo"><span class="nome">Aggiungi fornitore</span></span></button>`);
   el.querySelectorAll('.forn[data-f]').forEach(b => b.onclick = () => { selForn = b.dataset.f; disegnaTutto(); mostraMobile('foglio'); });
+  el.querySelectorAll('.forn-menu').forEach(b => b.onclick = () => apriImpostazioniFornitore(b.dataset.menu));
   document.getElementById('btnNuovoForn').onclick = apriNuovoFornitore;
   cambiati.forEach(id => anima(el.querySelector(`.forn[data-f="${id}"] .pill-st`), 'anim-pop'));
 }
@@ -1190,6 +1223,12 @@ const RUOLI_FILE = [
 ];
 const TITOLI_PASSI = ['Chi è', "Come vuole l'ordine", 'Quando ordini', 'Quando si ritira', 'Fogli di esempio', 'Prodotti e colonne'];
 
+// una riga = codice ; descrizione ; codice Grassi (anche separati da tab, come incollati da Excel)
+const leggiProdotti = testo => testo.split('\n').map(r => r.trim()).filter(Boolean).map(r => {
+  const c = r.split(/\t|;|\|/).map(x => x.trim());
+  return c.length === 1 ? ['', c[0], ''] : c.length === 2 ? [c[0], c[1], ''] : [c[0], c[1], c[2]];
+});
+
 function apriNuovoFornitore() {
   const dlg = document.getElementById('dlgNuovo');
   const N = {
@@ -1198,10 +1237,7 @@ function apriNuovoFornitore() {
     file: { camion: [], invio: [], altro: [] }, cod: true, grassi: true, testo: '',
   };
   // una riga = codice ; descrizione ; codice Grassi (anche separati da tab, come incollati da Excel)
-  const prodotti = () => N.testo.split('\n').map(r => r.trim()).filter(Boolean).map(r => {
-    const c = r.split(/\t|;|\|/).map(x => x.trim());
-    return c.length === 1 ? ['', c[0], ''] : c.length === 2 ? [c[0], c[1], ''] : [c[0], c[1], c[2]];
-  });
+  const prodotti = () => leggiProdotti(N.testo);
 
   const disegna = () => {
     const p = N.passo; const ultimo = p === TITOLI_PASSI.length - 1;
@@ -1361,6 +1397,168 @@ function apriNuovoFornitore() {
   };
 
   dlg.onclose = () => Object.values(N.file).flat().forEach(x => x.url && URL.revokeObjectURL(x.url));
+  disegna();
+  dlg.showModal();
+}
+
+// ---- impostazioni del fornitore (i tre puntini): cambiare i dati o eliminarlo, con conferma ----
+const unesc = s => String(s).replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&amp;/g, '&');
+function apriImpostazioniFornitore(fid) {
+  const f = fornitore(fid); const dlg = document.getElementById('dlgForn');
+  const G = { nome: unesc(f.nome), cat: f.cat === 'Da definire' ? '' : unesc(f.cat), modo: f.modo, contatto: /da inserire/i.test(f.indirizzo) ? '' : unesc(f.indirizzo),
+    giorni: [...f.giorni], ora: f.ora,
+    col: { cod: f.col?.cod !== false, grassi: f.col?.grassi !== false },
+    rit: { indirizzo: '', m1: '', m2: '', p1: '', p2: '', gio: [], ...f.ritiro, ...(f.ritiro ? { indirizzo: unesc(f.ritiro.indirizzo || ''), gio: [...(f.ritiro.gio || [])] } : {}) },
+    file: { camion: [], invio: [], altro: [] }, testo: '' };
+  const q = s => dlg.querySelector(s);
+  const nProd = () => leggiProdotti(G.testo).length;
+
+  const disegna = () => {
+    const [et, ph, ty] = CONTATTO[G.modo];
+    dlg.innerHTML = `
+      <form method="dialog" id="fForn">
+        <div class="dlg-testa"><h3>Impostazioni di ${f.nome}</h3></div>
+        <div class="dlg-corpo">
+          <label class="campo"><span>Nome del fornitore</span><input id="gNome" value="${esc(G.nome)}" autocomplete="off"></label>
+          <label class="campo"><span>Cosa vende <em>(facoltativo)</em></span><input id="gCat" value="${esc(G.cat)}" autocomplete="off"></label>
+          <label class="campo"><span>Come vuole l'ordine</span>
+            <select id="gModo">${Object.keys(MODI).map(k => `<option value="${k}" ${G.modo === k ? 'selected' : ''}>${MODI[k].nome}</option>`).join('')}</select></label>
+          <label class="campo"><span>${et} <em>(facoltativo)</em></span><input id="gContatto" type="${ty}" value="${esc(G.contatto)}" placeholder="${ph}" autocomplete="off"></label>
+          <div class="campo"><span>Giorni in cui ordini</span>
+            <div class="giorni-sc">${GIORNI_NOMI.map((g, i) => `<button type="button" data-g="${i + 1}" aria-pressed="${G.giorni.includes(i + 1)}">${g}</button>`).join('')}</div></div>
+          <label class="campo"><span>Ora limite per ordinare</span><input id="gOra" type="time" value="${G.ora}"></label>
+
+          <h4 class="sez">Dove e quando si ritira</h4>
+          <label class="campo"><span>Indirizzo del ritiro</span><input id="gRIndirizzo" value="${esc(G.rit.indirizzo)}" autocomplete="off" placeholder="via, numero, città"></label>
+          <div class="campo"><span>Giorni in cui si può ritirare</span>
+            <div class="giorni-sc">${GIORNI_NOMI.map((g, i) => `<button type="button" data-rg="${i + 1}" aria-pressed="${G.rit.gio.includes(i + 1)}">${g}</button>`).join('')}</div></div>
+          <div class="campo"><span>Mattina: aperto dalle / alle</span>
+            <div class="riga-az"><input id="gM1" type="time" value="${G.rit.m1}" aria-label="Mattina, apertura"><input id="gM2" type="time" value="${G.rit.m2}" aria-label="Mattina, chiusura"></div></div>
+          <div class="campo"><span>Pomeriggio: aperto dalle / alle <em>(vuoto se chiuso)</em></span>
+            <div class="riga-az"><input id="gP1" type="time" value="${G.rit.p1}" aria-label="Pomeriggio, apertura"><input id="gP2" type="time" value="${G.rit.p2}" aria-label="Pomeriggio, chiusura"></div></div>
+
+          <h4 class="sez">Foglio dei prodotti</h4>
+          <fieldset class="campo"><span>Colonne sul foglio</span>
+            <label class="chk"><input type="checkbox" id="gCod" ${G.col.cod ? 'checked' : ''}> Codice del fornitore</label>
+            <label class="chk"><input type="checkbox" id="gGrassi" ${G.col.grassi ? 'checked' : ''}> Codice Grassi</label>
+            <p class="nota">Le colonne dei camion 1-4, le aggiunte e il totale ci sono sempre.</p></fieldset>
+
+          <h4 class="sez">Aggiungi prodotti</h4>
+          <p class="nota" style="margin:0 0 8px">Ora ${f.prodotti.length} ${f.prodotti.length === 1 ? 'prodotto' : 'prodotti'}. Quelli nuovi finiscono in fondo alla lista.</p>
+          ${RUOLI_FILE.map(r => `
+            <div class="zona">
+              <h4>${r.titolo}</h4><p>${r.testo}</p>
+              <div class="riga-az">
+                <button type="button" class="btn" data-sfoglia="${r.k}" data-tipo="cam">${ic('foto')} ${G.file[r.k].length ? `Scatta la pagina ${G.file[r.k].length + 1}` : 'Scatta foto'}</button>
+                <button type="button" class="btn" data-sfoglia="${r.k}" data-tipo="file">${ic('su')} Scegli file</button>
+              </div>
+              <input type="file" accept="image/*" capture="environment" hidden data-file="${r.k}" data-tipo="cam">
+              <input type="file" accept="image/*,application/pdf" multiple hidden data-file="${r.k}" data-tipo="file">
+              <div class="miniature">${G.file[r.k].map((x, i) => `
+                <div class="mini">${x.url ? `<img src="${x.url}" alt="Pagina ${i + 1}: ${esc(x.nome)}">` : `<div class="mini-file">${ic('file')}<span>${esc(x.nome)}</span></div>`}
+                  <span class="pg">${i + 1}</span>
+                  <span class="az">
+                    <button type="button" data-az="su" data-r="${r.k}" data-i="${i}" aria-label="Sposta prima la pagina ${i + 1}">‹</button>
+                    <button type="button" data-az="del" data-r="${r.k}" data-i="${i}" aria-label="Togli la pagina ${i + 1}">✕</button>
+                    <button type="button" data-az="giu" data-r="${r.k}" data-i="${i}" aria-label="Sposta dopo la pagina ${i + 1}">›</button>
+                  </span></div>`).join('')}</div>
+            </div>`).join('')}
+          <p class="nota" style="margin:0 0 10px">Nella bozza le foto non vengono lette: nella versione vera il sistema ti propone l'elenco dei prodotti da correggere. Qui sotto lo scrivi o lo incolli tu (anche da Excel).</p>
+          <label class="campo"><span>Prodotti, uno per riga</span>
+            <textarea id="gProd" rows="5" placeholder="codice ; descrizione ; codice Grassi">${esc(G.testo)}</textarea></label>
+          <div class="riga-az"><button type="button" class="btn" id="gEsempio">Metti righe d'esempio</button><span class="nota" id="gConta" aria-live="polite">${nProd() ? `${nProd()} ${nProd() === 1 ? 'prodotto riconosciuto' : 'prodotti riconosciuti'}` : ''}</span></div>
+        </div>
+        <div class="dlg-piede">
+          <div class="dlg-azioni"><button type="button" class="btn" id="gAnnulla">Annulla</button><button class="btn primario" id="gSalva">Salva</button></div>
+          <button type="button" class="btn pericolo" id="gElimina" ${FORNITORI.length < 2 ? 'disabled' : ''}>Elimina fornitore</button>
+          ${FORNITORI.length < 2 ? '<p class="nota" style="margin:0">Nella bozza deve restare almeno un fornitore.</p>' : ''}
+        </div>
+      </form>`;
+    q('#gNome').oninput = e => { G.nome = e.target.value; q('#gSalva').disabled = !G.nome.trim(); };
+    q('#gCat').oninput = e => { G.cat = e.target.value; };
+    q('#gContatto').oninput = e => { G.contatto = e.target.value; };
+    q('#gOra').oninput = e => { G.ora = e.target.value; };
+    q('#gModo').onchange = e => { G.modo = e.target.value; disegna(); q('#gModo').focus(); };
+    dlg.querySelectorAll('[data-g]').forEach(b => b.onclick = () => {
+      const g = +b.dataset.g; G.giorni = G.giorni.includes(g) ? G.giorni.filter(x => x !== g) : [...G.giorni, g];
+      b.setAttribute('aria-pressed', G.giorni.includes(g));
+    });
+    dlg.querySelectorAll('[data-rg]').forEach(b => b.onclick = () => {
+      const g = +b.dataset.rg; G.rit.gio = G.rit.gio.includes(g) ? G.rit.gio.filter(x => x !== g) : [...G.rit.gio, g];
+      b.setAttribute('aria-pressed', G.rit.gio.includes(g));
+    });
+    q('#gRIndirizzo').oninput = e => { G.rit.indirizzo = e.target.value; };
+    [['m1', '#gM1'], ['m2', '#gM2'], ['p1', '#gP1'], ['p2', '#gP2']].forEach(([k, id]) => q(id).oninput = e => { G.rit[k] = e.target.value; });
+    q('#gCod').onchange = e => { G.col.cod = e.target.checked; };
+    q('#gGrassi').onchange = e => { G.col.grassi = e.target.checked; };
+    dlg.querySelectorAll('[data-sfoglia]').forEach(b => b.onclick = () =>
+      dlg.querySelector(`input[data-file=${b.dataset.sfoglia}][data-tipo=${b.dataset.tipo}]`).click());
+    dlg.querySelectorAll('input[data-file]').forEach(inp => inp.onchange = () => {
+      [...inp.files].forEach(fl => G.file[inp.dataset.file].push({ nome: fl.name, url: fl.type.startsWith('image/') ? URL.createObjectURL(fl) : '' }));
+      disegna();
+    });
+    dlg.querySelectorAll('[data-az]').forEach(b => b.onclick = () => {
+      const lista = G.file[b.dataset.r], i = +b.dataset.i;
+      if (b.dataset.az === 'del') { if (lista[i].url) URL.revokeObjectURL(lista[i].url); lista.splice(i, 1); }
+      else { const j = b.dataset.az === 'su' ? i - 1 : i + 1; if (j >= 0 && j < lista.length) [lista[i], lista[j]] = [lista[j], lista[i]]; }
+      disegna();
+    });
+    q('#gProd').oninput = e => { G.testo = e.target.value; const n = nProd(); q('#gConta').textContent = n ? `${n} ${n === 1 ? 'prodotto riconosciuto' : 'prodotti riconosciuti'}` : ''; };
+    q('#gEsempio').onclick = () => { G.testo = '001 ; Prodotto di prova A ; A01\n002 ; Prodotto di prova B ; A02\n003 ; Prodotto di prova C ; A03'; disegna(); };
+    q('#gAnnulla').onclick = () => dlg.close();
+    q('#gElimina').onclick = conferma;
+    q('#fForn').onsubmit = e => { e.preventDefault(); if (G.nome.trim()) salvaModifiche(); };
+    q('#gSalva').disabled = !G.nome.trim();
+  };
+
+  const salvaModifiche = () => {
+    const m = { nome: esc(G.nome.trim()), cat: esc(G.cat.trim()) || 'Da definire', modo: G.modo, giorni: [...G.giorni].sort(), ora: G.ora || '10:00',
+      indirizzo: esc(G.contatto.trim()) || 'Da inserire',
+      col: { ...G.col }, ritiro: { ...G.rit, indirizzo: esc(G.rit.indirizzo.trim()), gio: [...G.rit.gio].sort() } };
+    const nuovi = leggiProdotti(G.testo).map(r => r.map(esc));
+    const nomiFile = Object.fromEntries(Object.entries(G.file).map(([k, v]) => [k, [...(f.allegati?.[k] || []), ...v.map(x => esc(x.nome))]]));
+    if (Object.values(nomiFile).some(l => l.length)) m.allegati = nomiFile;
+    Object.assign(f, m);
+    f.prodotti.push(...nuovi);
+    if (!S.extra.includes(f)) {
+      S.modifiche[f.id] = m;
+      if (nuovi.length) (S.prodAggiunti[f.id] ??= []).push(...nuovi);
+    }
+    salva(); dlg.close(); disegnaTutto();
+    toast(nuovi.length ? `${f.nome}: salvato, ${nuovi.length} ${nuovi.length === 1 ? 'prodotto aggiunto' : 'prodotti aggiunti'} in fondo` : `${f.nome}: impostazioni salvate`);
+  };
+  dlg.onclose = () => Object.values(G.file).flat().forEach(x => x.url && URL.revokeObjectURL(x.url));
+
+  // la conferma sostituisce il contenuto della stessa finestra (niente finestre del browser)
+  const conferma = () => {
+    const n = f.prodotti.length;
+    dlg.innerHTML = `
+      <div class="dlg-testa"><h3>Eliminare ${f.nome}?</h3></div>
+      <div class="dlg-corpo">
+        <p style="margin:0">Sparisce dalla lista insieme ai suoi ${n} ${n === 1 ? 'prodotto' : 'prodotti'}, agli ordini compilati e agli invii programmati. Non si può annullare.</p>
+      </div>
+      <div class="dlg-piede"><div class="dlg-azioni">
+        <button type="button" class="btn" id="gNo">No, tienilo</button>
+        <button type="button" class="btn pericolo pieno" id="gSi">Sì, elimina</button>
+      </div></div>`;
+    q('#gNo').onclick = disegna;
+    q('#gSi').onclick = elimina;
+    q('#gNo').focus();
+  };
+
+  const elimina = () => {
+    const nome = f.nome;
+    FORNITORI.splice(FORNITORI.indexOf(f), 1);
+    S.extra = S.extra.filter(x => x !== f);
+    if (!S.eliminati.includes(f.id)) S.eliminati.push(f.id);
+    delete S.modifiche[f.id]; delete S.prodAggiunti[f.id];
+    for (const d of Object.values(S.ordini)) delete d[f.id];
+    for (const k of Object.keys(S.invii)) if (k.split('|')[1] === f.id) delete S.invii[k];
+    if (selForn === f.id) selForn = FORNITORI[0].id;
+    salva(); dlg.close(); disegnaTutto();
+    toast(`${nome} eliminato`);
+  };
+
   disegna();
   dlg.showModal();
 }

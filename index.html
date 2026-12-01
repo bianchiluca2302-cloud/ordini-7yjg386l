@@ -201,11 +201,71 @@
   .giorno .punti i.av { background: #d6453d; }
   .giorno.festa:not(.sel) { color: #c0392b; }
   .festa-riga { font-weight: 600; color: #c0392b; margin: 0 0 8px; }
-  .prod-edit { display: grid; gap: 8px; margin: 0 0 8px; }
-  .pe-riga { display: grid; grid-template-columns: 1fr 72px 88px auto; gap: 8px; align-items: center; }
-  .pe-riga input { min-width: 0; }
-  @media (max-width: 560px) { .pe-riga { grid-template-columns: 1fr 1fr auto; } .pe-riga input:first-child { grid-column: 1 / -1; } }
   .avviso-consegna { margin-top: 8px; padding: 8px 16px; border-radius: 12px; background: #fff4d6; color: #6b4600; font-size: 13px; }
+  .btn-rotella.acceso { background: var(--verde); color: #fff; }
+  .avviso-modifica { margin: 0 0 8px; padding: 8px 16px; border-radius: 12px; background: #eaf4ee; color: var(--verde); font-size: 13px; }
+  .griglia td.modif { padding: 0; background: #fffdf5; }
+  .griglia td.modif input { text-align: left; padding: 0 8px; font-size: 14px; }
+  .griglia td.prod.modif { min-width: 220px; }
+  .cella-prod { display: flex; align-items: center; }
+  .del-riga { flex: none; width: 28px; height: 28px; margin-left: 4px; border: 0; border-radius: 8px; background: transparent; color: #b04a3c; cursor: pointer; font-size: 13px; }
+  .del-riga:hover { background: #fbe9e6; }
+  .piede-foglio { display: flex; align-items: center; gap: 16px; margin-top: 8px; }
+  .piede-foglio .nota-foglio { margin: 0; }
+  .piede-foglio .btn { margin-left: auto; }
+  #stampa { display: none; }
+  @media print {
+    @page { size: A4 landscape; margin: 12mm; }
+    body > *:not(#stampa) { display: none !important; }
+    body { background: #fff !important; }
+    #stampa { display: block; font: 11pt/1.3 system-ui, sans-serif; color: #000; }
+    #stampa .st-testa { display: flex; justify-content: space-between; font-size: 13pt; margin-bottom: 8px; }
+    #stampa .st-nota { border: 1px solid #000; padding: 4px 8px; margin-bottom: 8px; }
+    #stampa table { width: 100%; border-collapse: collapse; }
+    #stampa th, #stampa td { border: 1px solid #555; padding: 4px 8px; height: 22px; }
+    #stampa th { background: #eee; font-size: 9.5pt; }
+    #stampa .n { width: 11%; text-align: center; }
+    #stampa tfoot td { font-weight: 700; background: #eee; }
+    #stampa tr { break-inside: avoid; }
+    #stampa thead { display: table-header-group; }
+    #stampa .st-piede { margin-top: 8px; font-size: 9pt; color: #444; }
+  }
+  .etichetta-camion { font-weight: 650; padding: 8px 16px; border-radius: 999px; background: rgba(255,255,255,.14); }
+  .btn-esci { margin-left: 8px; border: 1px solid rgba(255,255,255,.35); background: transparent; color: #fff; border-radius: 999px; padding: 8px 16px; font: inherit; font-size: 13px; cursor: pointer; }
+  .btn-esci:hover { background: rgba(255,255,255,.12); }
+  body.senza-nav main.camion { padding-bottom: 32px; }
+  main.inizio { width: 100%; max-width: 720px; margin: 0 auto; padding: 48px 16px; text-align: center; }
+  main.inizio h2 { font-size: 22px; margin: 0 0 32px; }
+  .scelta-inizio { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  .scelta-inizio button { display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 32px 16px; border: 1.5px solid var(--bordo); border-radius: 24px; background: #fff; cursor: pointer; font: inherit; color: var(--testo); transition: background-color 160ms var(--ease), border-color 160ms var(--ease); }
+  .scelta-inizio button:hover { border-color: var(--verde-2); background: var(--verde-chiaro); }
+  .scelta-inizio .ic { width: 48px; height: 48px; color: var(--verde); }
+  .scelta-inizio b { font-size: 22px; }
+  .scelta-inizio small { color: var(--muto); font-size: 13px; }
+  @media (max-width: 560px) { .scelta-inizio { grid-template-columns: 1fr; } }
+  .camion-forn { display: flex; gap: 8px; overflow-x: auto; padding: 4px 4px 8px; margin: 0 -4px 8px; }
+  .camion-forn button { flex: none; border: 1.5px solid var(--bordo); background: #fff; border-radius: 999px; padding: 8px 16px; font: inherit; font-size: 14px; cursor: pointer; color: var(--testo); }
+  .camion-forn button.attivo { border-color: var(--verde-2); background: var(--verde-chiaro); font-weight: 600; }
+  .camion-forn button b { margin-left: 4px; color: var(--verde-2); }
+  .camion-foglio { background: #fff; border: 1px solid var(--bordo); border-radius: 16px; overflow: hidden; }
+  .camion-foglio .nota-foglio { padding: 0 16px 16px; }
+  .griglia-camion { width: 100%; }
+  .griglia-camion td.num, .griglia-camion th.num { width: 96px; }
+  .griglia-camion input { height: 48px; font-size: 20px; }
+  .cod-sotto { font-size: 12px; color: var(--muto); font-weight: 400; }
+  main.storico { width: 100%; max-width: 1200px; margin: 0 auto; padding: 24px 16px 96px; }
+  main.storico > h2 { margin: 0 0 16px; }
+  .griglia-storico { display: grid; grid-template-columns: repeat(auto-fill, minmax(340px, 1fr)); gap: 16px; align-items: start; }
+  .scheda-storico { background: #fff; border: 1px solid var(--bordo); border-radius: 16px; overflow: hidden; }
+  .storico-testa { display: flex; align-items: baseline; justify-content: space-between; padding: 16px; border-bottom: 1px solid #f0ece4; }
+  .storico-testa h3 { margin: 0; font-size: 16px; }
+  .storico-testa span { font-size: 12.5px; color: var(--muto); }
+  .riga-storico { display: grid; grid-template-columns: 1fr auto; gap: 4px 8px; width: 100%; text-align: left; padding: 8px 16px; border: 0; border-bottom: 1px solid #f4f1ea; background: transparent; font: inherit; color: var(--testo); cursor: pointer; }
+  .riga-storico:last-child { border-bottom: 0; }
+  .riga-storico:hover { background: var(--verde-chiaro); }
+  .riga-storico .data { font-weight: 600; text-transform: capitalize; }
+  .riga-storico .det { grid-column: 1; font-size: 12.5px; color: var(--muto); }
+  .riga-storico .st { grid-column: 2; grid-row: 1 / 3; align-self: center; font-size: 12px; font-weight: 600; }
   .btn-rotella { padding: 8px; min-width: 40px; }
   .btn-rotella .ic { width: 20px; height: 20px; }
   .evento.avviso-festa { background: #fff4d6; }
@@ -656,10 +716,12 @@
     <div class="sub">Grassi Leopoldo sas · Livorno</div>
   </div>
   <div class="spazio"></div>
-  <div class="viste" role="tablist">
+  <div class="viste" role="tablist" id="tastiUfficio">
     <button data-vista="ordini" class="attiva">Ufficio</button>
-    <button data-vista="camion">Camion</button>
+    <button data-vista="storico">Ordini</button>
   </div>
+  <span class="etichetta-camion" id="etichettaCamion" hidden>Camion</span>
+  <button class="btn-esci" id="btnEsci" hidden title="Torna alla scelta Ufficio / Camion">Cambia</button>
 </header>
 <div class="avviso-bozza">Bozza dimostrativa: quantità, orari e modalità d'invio sono di prova. Nessuna mail o ordine parte davvero.</div>
 
@@ -686,18 +748,26 @@
 </main>
 
 <main class="camion" id="vistaCamion" hidden></main>
+<main class="storico" id="vistaStorico" hidden></main>
+<main class="inizio" id="vistaInizio" hidden>
+  <h2>Chi sta usando il programma?</h2>
+  <div class="scelta-inizio">
+    <button data-entra="ufficio"><span data-ic="foglio"></span><b>Ufficio</b><small>Fogli dei fornitori, invii, calendario e ordini fatti</small></button>
+    <button data-entra="camion"><span data-ic="camion"></span><b>Camion</b><small>Scegli il tuo camion e scrivi le quantità nei fogli</small></button>
+  </div>
+</main>
 
 <nav class="nav-mobile" id="navMobile">
   <button data-m="foglio" class="attiva"><span data-ic="foglio"></span>Ordine</button>
   <button data-m="calendario"><span data-ic="calendario"></span>Calendario</button>
-  <button data-m="camion"><span data-ic="camion"></span>Camion</button>
+  <button data-m="storico"><span data-ic="file"></span>Ordini</button>
 </nav>
 
 <dialog id="dlgInvio" aria-label="Invio dell'ordine"></dialog>
 <dialog id="dlgNuovo" aria-label="Nuovo fornitore"></dialog>
-<dialog id="dlgProdotto" class="centro" aria-label="Nuovo prodotto"></dialog>
 <dialog id="dlgForn" class="centro" aria-label="Impostazioni del fornitore"></dialog>
 <div class="toast" id="toast"></div>
+<div id="stampa" aria-hidden="true"></div>
 
 <script>
 // ---- dati di prova: nomi presi dai moduli cartacei, quantità e orari inventati ----
@@ -714,7 +784,8 @@ const ICONE = {
   su: '<path d="M12 16V5M7.5 9.5 12 5l4.5 4.5M5 19h14"/>',
   foto: '<path d="M4 8h3l1.5-2.5h7L17 8h3v11H4z"/><circle cx="12" cy="13.5" r="3.5"/>',
   punti: '<path d="M12 5h.01M12 12h.01M12 19h.01"/>',
-  rotella: '<circle cx="12" cy="12" r="3"/><path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3M5.3 5.3l2.1 2.1M16.6 16.6l2.1 2.1M18.7 5.3l-2.1 2.1M7.4 16.6l-2.1 2.1"/>',
+  stampa: '<path d="M7 8V3h10v5"/><rect x="3" y="8" width="18" height="9" rx="2"/><path d="M7 14h10v7H7z"/>',
+  rotella: '<path d="M19.38 10.19 L21.89 10.51 L21.89 13.49 L19.38 13.81 L18.50 15.94 L20.05 17.93 L17.93 20.05 L15.94 18.50 L13.81 19.38 L13.49 21.89 L10.51 21.89 L10.19 19.38 L8.06 18.50 L6.07 20.05 L3.95 17.93 L5.50 15.94 L4.62 13.81 L2.11 13.49 L2.11 10.51 L4.62 10.19 L5.50 8.06 L3.95 6.07 L6.07 3.95 L8.06 5.50 L10.19 4.62 L10.51 2.11 L13.49 2.11 L13.81 4.62 L15.94 5.50 L17.93 3.95 L20.05 6.07 L18.50 8.06Z"/><circle cx="12" cy="12" r="3.2"/>',
 };
 const ic = n => `<svg class="ic" viewBox="0 0 24 24" aria-hidden="true">${ICONE[n]}</svg>`;
 document.querySelectorAll('[data-ic]').forEach(e => { e.innerHTML = ic(e.dataset.ic); });
@@ -835,8 +906,8 @@ function cascata() {
   }));
   const cambia = (nome, k) => { if (chiaviCascata[nome] === k) return false; chiaviCascata[nome] = k; return !senzaMovimento(); };
   if (vista === 'camion') {
-    if (cambia('camion', `${selData}|${camionSel}`)) parti('#vistaCamion .riga-data, #vistaCamion .scelta-camion, #vistaCamion .tappa', 8);
-  } else {
+    if (cambia('camion', `${selData}|${camionSel}|${camionForn}`)) parti('#vistaCamion .riga-data, #vistaCamion .scelta-camion, #vistaCamion .camion-forn, #vistaCamion .camion-foglio', 8);
+  } else if (vista === 'ordini') {
     if (cambia('lista', selData)) { parti('#listaFornitori .forn-riga, #listaFornitori .forn.nuovo', 8); parti('#eventi .evento', 6); }
     // la tabella entra tutta insieme: le righe da sole scivolerebbero sotto le linee della griglia, che restano ferme
     if (cambia('foglio', `${selForn}|${selData}`)) { parti('#colFoglio .testa-foglio', 1); parti('#colFoglio .tabella-wrap', 1, 1); }
@@ -1003,15 +1074,19 @@ function disegnaFoglio() {
   let corpo;
   if (!f.prodotti.length) {
     corpo = `<div class="vuoto-catalogo">Catalogo di ${f.nome} non ancora caricato.<br>Serve il foglio prodotti o l'accesso al portale.
-      <div style="margin-top:14px"><button class="btn" id="btnImp2">${ic('rotella')} Aggiungi i prodotti dalle impostazioni</button></div></div>`;
+      <div style="margin-top:14px"><button class="btn" id="btnImp2">${ic('piu')} Aggiungi il primo prodotto</button></div></div>`;
   } else {
     const mCod = f.col?.cod !== false, mGrassi = f.col?.grassi !== false;
     const righe = f.prodotti.map((p, r) => {
       const o = riga(selData, f.id, r); const t = totRiga(o); const an = anomalia(f.id, r, o);
       return `<tr class="${t ? 'ha-qta' : ''}${an ? ' anomala' : ''}" data-r="${r}">
+        ${modificaFoglio ? `
+        ${mCod ? `<td class="cod col-cod modif"><input data-r="${r}" data-c="cod" value="${p[0]}" placeholder="cod." aria-label="Codice del fornitore, riga ${r + 1}"></td>` : ''}
+        <td class="prod modif"><span class="cella-prod"><button class="del-riga" data-del="${r}" aria-label="Elimina ${p[1]}" title="Elimina la riga">✕</button><input data-r="${r}" data-c="nome" value="${p[1]}" placeholder="nome del prodotto" aria-label="Nome del prodotto, riga ${r + 1}"></span></td>
+        ${mGrassi ? `<td class="cod col-cod modif"><input data-r="${r}" data-c="gr" value="${p[2] || ''}" placeholder="cod." aria-label="Codice Grassi, riga ${r + 1}"></td>` : ''}` : `
         ${mCod ? `<td class="testo cod col-cod">${p[0]}</td>` : ''}
         <td class="testo prod">${p[1]}</td>
-        ${mGrassi ? `<td class="testo cod col-cod">${p[2]}</td>` : ''}
+        ${mGrassi ? `<td class="testo cod col-cod">${p[2]}</td>` : ''}`}
         ${CAMION.map((c, i) => `<td class="num camion"><input inputmode="numeric" data-r="${r}" data-c="${i}" value="${o.c[i] || ''}" aria-label="${p[1]} camion ${c}"></td>`).join('')}
         <td class="num camion"><input data-r="${r}" data-c="agg" value="${o.agg || ''}" aria-label="${p[1]} revisione"></td>
         <td class="num tot" title="${an}">${an ? '<span class="avviso-an">!</span>' : ''}${t || ''}</td>
@@ -1025,7 +1100,9 @@ function disegnaFoglio() {
         ${CAMION.map(c => `<th class="num th-c${c}">${ic('camion')} ${c}</th>`).join('')}
         <th class="num" title="Revisione: aggiunte a mano (3) o meno quello che il magazzino ha già (-2)">Revisione</th><th class="num">Tot</th>
       </tr></thead>
-      <tbody>${righe}
+      <tbody>${righe}${modificaFoglio ? `
+        <tr class="riga-nuova"><td colspan="${3 + CAMION.length + (mCod ? 1 : 0) + (mGrassi ? 1 : 0)}">
+          <button class="btn-aggiungi" id="btnNuovaRiga">${ic('piu')} Aggiungi riga</button></td></tr>` : ''}
       </tbody>
       <tfoot><tr>
         ${mCod ? '<td class="col-cod"></td>' : ''}<td>Totale cartoni</td>${mGrassi ? '<td class="col-cod"></td>' : ''}
@@ -1033,7 +1110,10 @@ function disegnaFoglio() {
         <td class="num">${totAgg || ''}</td><td class="num">${totFornitore(selData, f.id) || ''}</td>
       </tr></tfoot>
     </table></div>
-    <div class="nota-foglio">Un unico foglio che scorre, anche con molti prodotti. Nella mail l'ordine viene diviso in pagine.</div>`;
+    <div class="piede-foglio">
+      <div class="nota-foglio">Un unico foglio che scorre, anche con molti prodotti. Nella mail l'ordine viene diviso in pagine.</div>
+      <button class="btn" id="btnStampa">${ic('stampa')} Stampa</button>
+    </div>`;
   }
   const giornoBreve = inv?.giorno ? daIso(inv.giorno).toLocaleDateString('it-IT', { weekday: 'short', day: 'numeric', month: 'short' }) : '';
   const testoStato = st === 'prog' ? `programmato ${giornoBreve ? giornoBreve + ' ' : ''}alle ${inv.ora}` : st === 'inviato' ? `inviato alle ${inv.ora}` : NOMI_STATO[st];
@@ -1049,17 +1129,35 @@ function disegnaFoglio() {
       <div class="azioni">
         <button class="btn lieve" id="btnCopia">Copia ordine precedente</button>
         <button class="btn primario" id="btnInvio" ${f.prodotti.length ? '' : 'disabled'}>Prepara invio</button>
-        <button class="btn lieve btn-rotella" id="btnImp" aria-label="Impostazioni del foglio di ${esc(f.nome.replace(/&amp;/g, '&'))}" title="Impostazioni del foglio: prodotti, nomi, codici">${ic('rotella')}</button>
+        <button class="btn lieve btn-rotella ${modificaFoglio ? 'acceso' : ''}" id="btnImp" aria-pressed="${modificaFoglio}" aria-label="Impostazioni del foglio di ${esc(f.nome.replace(/&amp;/g, '&'))}" title="Modifica il foglio: prodotti, nomi, codici">${ic('rotella')}${modificaFoglio ? ' Fine' : ''}</button>
       </div>
     </div>
+    ${modificaFoglio ? '<div class="avviso-modifica">Stai modificando il foglio: scrivi nome e codici nelle celle, ✕ toglie la riga, «Aggiungi riga» in fondo. Si salva da solo. Premi «Fine» quando hai finito.</div>' : ''}
     ${corpo}`;
 
   document.getElementById('btnInvio').onclick = () => apriInvio();
   if (cambiati.has(f.id)) anima(document.querySelector('#colFoglio .testa-foglio .pill-st'), 'anim-pop');
   document.getElementById('btnCopia').onclick = copiaPrecedente;
-  document.getElementById('btnImp').onclick = () => apriImpostazioniFornitore(f.id);
-  document.getElementById('btnImp2')?.addEventListener('click', () => apriImpostazioniFornitore(f.id));
+  document.getElementById('btnImp').onclick = () => { modificaFoglio = !modificaFoglio; disegnaFoglio(); if (modificaFoglio) document.querySelector('#colFoglio input[data-c="nome"]')?.focus(); };
+  const nuovaRiga = () => {
+    f.prodotti.push(['', '', '']); salvaProdotti(f); modificaFoglio = true; disegnaFoglio();
+    const l = document.querySelectorAll('#colFoglio input[data-c="nome"]'); const ult = l[l.length - 1];
+    ult?.scrollIntoView({ block: 'center' }); ult?.focus();
+  };
+  document.getElementById('btnImp2')?.addEventListener('click', nuovaRiga);
+  document.getElementById('btnNuovaRiga')?.addEventListener('click', nuovaRiga);
+  document.getElementById('btnStampa')?.addEventListener('click', () => stampaFoglio(f));
+  document.querySelectorAll('#colFoglio .del-riga').forEach(b => b.onclick = () => {
+    const r = +b.dataset.del; const nome = f.prodotti[r][1] || 'Riga vuota';
+    eliminaProdotto(f, r); disegnaTutto(); toast(`${nome} tolto dal foglio`);
+  });
+  const CAMPI = { cod: 0, nome: 1, gr: 2 };
   document.querySelectorAll('#colFoglio input').forEach(inp => {
+    if (inp.dataset.c in CAMPI) { // nome e codici del prodotto
+      inp.oninput = () => { f.prodotti[+inp.dataset.r][CAMPI[inp.dataset.c]] = esc(inp.value.trim()); salvaProdotti(f); };
+      inp.onkeydown = e => muovi(e, inp); inp.onfocus = () => inp.select();
+      return;
+    }
     inp.oninput = () => {
       const r = +inp.dataset.r; const v = parseInt(inp.value.replace(/[^\d-]/g, ''), 10) || 0;
       const o = structuredClone(riga(selData, selForn, r));
@@ -1079,6 +1177,48 @@ function disegnaFoglio() {
 }
 
 // ---- nuovo prodotto a mano: finestra al centro (sul telefono la colonna del codice e' nascosta) ----
+// ---- modifica del foglio (rotellina): nomi e codici si scrivono nelle celle, come in Excel ----
+let modificaFoglio = false;
+// la lista completa dei prodotti si salva intera: al caricamento sostituisce quella di prova
+function salvaProdotti(f) {
+  if (!S.extra.includes(f)) { S.modifiche[f.id] = { ...S.modifiche[f.id], prodotti: f.prodotti.map(p => p.slice()) }; delete S.prodAggiunti[f.id]; }
+  salva();
+}
+// le quantita' sono salvate per posizione della riga: togliendo un prodotto quelle sotto salgono di uno
+function eliminaProdotto(f, r) {
+  for (const d of Object.values(S.ordini)) {
+    const v = d[f.id]; if (!v) continue;
+    const nuovo = {};
+    for (const [k, o] of Object.entries(v)) { const i = +k; if (i < r) nuovo[i] = o; else if (i > r) nuovo[i - 1] = o; }
+    d[f.id] = nuovo;
+  }
+  f.prodotti.splice(r, 1); salvaProdotti(f);
+}
+
+// ---- stampa: il foglio intero con le colonne dei camion, da appendere ----
+function stampaFoglio(f) {
+  const mCod = f.col?.cod !== false, mGrassi = f.col?.grassi !== false;
+  const dataIt = daIso(selData).toLocaleDateString('it-IT', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
+  const sp = spostamentiDi(f.id).find(x => x.da === selData);
+  const somma = i => f.prodotti.reduce((a, _, r) => a + (+riga(selData, f.id, r).c[i] || 0), 0);
+  const totAgg = f.prodotti.reduce((a, _, r) => a + (+riga(selData, f.id, r).agg || 0), 0);
+  const n = v => v ? v : '';
+  document.getElementById('stampa').innerHTML = `
+    <div class="st-testa"><div><b>${f.nome}</b> · ordine di ${dataIt}</div><div>Grassi Leopoldo sas · Livorno</div></div>
+    ${sp ? `<div class="st-nota">Ordine anticipato per la festa: si fa il ${daIso(sp.a).toLocaleDateString('it-IT')} entro le ${sp.ora}${sp.consegna ? `, consegna il ${daIso(sp.consegna).toLocaleDateString('it-IT')}` : ''}.</div>` : ''}
+    <table>
+      <thead><tr>${mCod ? '<th>Cod.</th>' : ''}<th class="st-prod">Prodotto</th>${mGrassi ? '<th>Cod. Grassi</th>' : ''}
+        ${CAMION.map(c => `<th class="n">Camion ${c}</th>`).join('')}<th class="n">Revisione</th><th class="n">Tot</th></tr></thead>
+      <tbody>${f.prodotti.map((p, r) => { const o = riga(selData, f.id, r); return `<tr>
+        ${mCod ? `<td>${p[0]}</td>` : ''}<td class="st-prod">${p[1]}</td>${mGrassi ? `<td>${p[2] || ''}</td>` : ''}
+        ${CAMION.map((_, i) => `<td class="n">${n(+o.c[i])}</td>`).join('')}<td class="n">${n(+o.agg)}</td><td class="n"><b>${n(totRiga(o))}</b></td></tr>`; }).join('')}</tbody>
+      <tfoot><tr>${mCod ? '<td></td>' : ''}<td class="st-prod">Totale cartoni</td>${mGrassi ? '<td></td>' : ''}
+        ${CAMION.map((_, i) => `<td class="n">${n(somma(i))}</td>`).join('')}<td class="n">${n(totAgg)}</td><td class="n">${n(totFornitore(selData, f.id))}</td></tr></tfoot>
+    </table>
+    <div class="st-piede">Stampato il ${new Date().toLocaleString('it-IT', { dateStyle: 'short', timeStyle: 'short' })}</div>`;
+  window.print();
+}
+
 function aggiornaPiede() {
   const f = fornitore(selForn); const celle = document.querySelectorAll('#colFoglio tfoot td.num');
   CAMION.forEach((_, i) => { const t = f.prodotti.reduce((a, __, r) => a + (+riga(selData, f.id, r).c[i] || 0), 0); celle[i].textContent = t || ''; });
@@ -1088,7 +1228,7 @@ function aggiornaPiede() {
 
 // spostamento come in Excel
 function muovi(e, inp) {
-  const cols = ['0', '1', '2', '3', 'agg'];
+  const cols = [...(modificaFoglio ? ['cod', 'nome', 'gr'] : []), '0', '1', '2', '3', 'agg'];
   let r = +inp.dataset.r, c = cols.indexOf(inp.dataset.c);
   if (e.key === 'Enter' || e.key === 'ArrowDown') r++;
   else if (e.key === 'ArrowUp') r--;
@@ -1098,6 +1238,9 @@ function muovi(e, inp) {
   e.preventDefault();
   const dest = document.querySelector(`#colFoglio input[data-r="${r}"][data-c="${cols[c]}"]`);
   if (dest) dest.focus();
+  else if (cols[c] && !document.querySelector(`#colFoglio input[data-c="${cols[c]}"]`)) { // colonna nascosta (es. senza codice): salta oltre
+    document.querySelector(`#colFoglio input[data-r="${r}"][data-c="${cols[c + (e.key === 'ArrowLeft' ? -1 : 1)]}"]`)?.focus();
+  }
 }
 
 function copiaPrecedente() {
@@ -1447,8 +1590,7 @@ function apriImpostazioniFornitore(fid) {
     giorni: [...f.giorni], ora: f.ora,
     col: { cod: f.col?.cod !== false, grassi: f.col?.grassi !== false },
     rit: { indirizzo: '', m1: '', m2: '', p1: '', p2: '', gio: [], ...f.ritiro, ...(f.ritiro ? { indirizzo: unesc(f.ritiro.indirizzo || ''), gio: [...(f.ritiro.gio || [])] } : {}) },
-    file: { camion: [], invio: [], altro: [] }, testo: '',
-    prod: f.prodotti.map((p, i) => ({ i, cod: unesc(p[0]), nome: unesc(p[1]), gr: unesc(p[2] || '') })) };
+    file: { camion: [], invio: [], altro: [] }, testo: '' };
   const q = s => dlg.querySelector(s);
   const nProd = () => leggiProdotti(G.testo).length;
 
@@ -1493,17 +1635,6 @@ function apriImpostazioniFornitore(fid) {
             <label class="chk"><input type="checkbox" id="gGrassi" ${G.col.grassi ? 'checked' : ''}> Codice Grassi</label>
             <p class="nota">Le colonne dei camion 1-4, la revisione e il totale ci sono sempre.</p></fieldset>
 
-          <h4 class="sez">Prodotti del foglio</h4>
-          <p class="nota" style="margin:0 0 8px">Cambia nome e codici, togli i prodotti che non servono più o aggiungine uno. Le quantità già scritte restano ai prodotti che tieni.</p>
-          <div class="prod-edit">${G.prod.map((x, n) => `
-            <div class="pe-riga">
-              <input data-pe="nome" data-n="${n}" value="${esc(x.nome)}" placeholder="Nome del prodotto" aria-label="Nome del prodotto ${n + 1}" autocomplete="off">
-              <input data-pe="cod" data-n="${n}" value="${esc(x.cod)}" placeholder="Cod." aria-label="Codice del fornitore, prodotto ${n + 1}" autocomplete="off">
-              <input data-pe="gr" data-n="${n}" value="${esc(x.gr)}" placeholder="Cod. Grassi" aria-label="Codice Grassi, prodotto ${n + 1}" autocomplete="off">
-              <button type="button" class="btn lieve" data-pe-del="${n}" aria-label="Elimina ${esc(x.nome)}">✕</button>
-            </div>`).join('')}</div>
-          <div class="riga-az"><button type="button" class="btn" id="peNuovo">${ic('piu')} Aggiungi un prodotto</button></div>
-
           <h4 class="sez">Aggiungi prodotti da elenco</h4>
           ${RUOLI_FILE.map(r => `
             <div class="zona">
@@ -1547,9 +1678,6 @@ function apriImpostazioniFornitore(fid) {
       const g = +b.dataset.rg; G.rit.gio = G.rit.gio.includes(g) ? G.rit.gio.filter(x => x !== g) : [...G.rit.gio, g];
       b.setAttribute('aria-pressed', G.rit.gio.includes(g));
     });
-    dlg.querySelectorAll('[data-pe]').forEach(i => i.oninput = () => { G.prod[+i.dataset.n][i.dataset.pe] = i.value; });
-    dlg.querySelectorAll('[data-pe-del]').forEach(b => b.onclick = () => { G.prod.splice(+b.dataset.peDel, 1); const y = q('.dlg-corpo').scrollTop; disegna(); q('.dlg-corpo').scrollTop = y; });
-    q('#peNuovo').onclick = () => { G.prod.push({ i: null, cod: '', nome: '', gr: '' }); disegna(); const l = dlg.querySelectorAll('[data-pe="nome"]'); l[l.length - 1].scrollIntoView({ block: 'center' }); l[l.length - 1].focus(); };
     q('#spAggiungi').onclick = () => {
       const da = q('#spDa').value, a = q('#spA').value, ora = q('#spOra').value;
       if (!da || !a || !ora) { q('#spMsg').textContent = "Compila le due date e l'ora"; return; }
@@ -1588,30 +1716,11 @@ function apriImpostazioniFornitore(fid) {
       indirizzo: esc(G.contatto.trim()) || 'Da inserire',
       col: { ...G.col }, ritiro: { ...G.rit, indirizzo: esc(G.rit.indirizzo.trim()), gio: [...G.rit.gio].sort() } };
     const nuovi = leggiProdotti(G.testo).map(r => r.map(esc));
-    // prodotti: i righe tolte spariscono, le quantita' seguono i prodotti che restano (le righe sono contate per posizione)
-    const tenuti = G.prod.filter(x => x.nome.trim());
-    const lista = tenuti.map(x => [esc(x.cod.trim()), esc(x.nome.trim()), esc(x.gr.trim())]);
-    const cambiata = lista.length !== f.prodotti.length || lista.some((p, n) => tenuti[n].i !== n || p.some((v, k) => v !== (f.prodotti[n][k] || '')));
-    if (cambiata) {
-      for (const d of Object.values(S.ordini)) {
-        const vecchio = d[f.id]; if (!vecchio) continue;
-        const nuovo = {}; tenuti.forEach((x, n) => { if (x.i !== null && vecchio[x.i]) nuovo[n] = vecchio[x.i]; });
-        d[f.id] = nuovo;
-      }
-      f.prodotti.splice(0, f.prodotti.length, ...lista);
-      m.prodotti = lista; delete S.prodAggiunti[f.id];
-    }
     const nomiFile = Object.fromEntries(Object.entries(G.file).map(([k, v]) => [k, [...(f.allegati?.[k] || []), ...v.map(x => esc(x.nome))]]));
     if (Object.values(nomiFile).some(l => l.length)) m.allegati = nomiFile;
-    const prodotti = m.prodotti; delete m.prodotti;
     Object.assign(f, m);
-    f.prodotti.push(...nuovi);
-    if (!S.extra.includes(f)) {
-      if (prodotti) m.prodotti = prodotti.slice(); // lista completa: al caricamento sostituisce quella di prova
-      S.modifiche[f.id] = { ...(prodotti ? {} : S.modifiche[f.id]), ...m };
-      if (m.prodotti && nuovi.length) m.prodotti.push(...nuovi);
-      else if (nuovi.length) (S.prodAggiunti[f.id] ??= []).push(...nuovi);
-    }
+    if (!S.extra.includes(f)) S.modifiche[f.id] = { ...S.modifiche[f.id], ...m };
+    if (nuovi.length) { f.prodotti.push(...nuovi); salvaProdotti(f); }
     salva(); dlg.close(); disegnaTutto();
     toast(nuovi.length ? `${f.nome}: salvato, ${nuovi.length} ${nuovi.length === 1 ? 'prodotto aggiunto' : 'prodotti aggiunti'} in fondo` : `${f.nome}: impostazioni salvate`);
   };
@@ -1692,15 +1801,13 @@ function disegnaCalendario() {
 }
 
 // ---- vista camion (per gli autisti, pensata per il telefono) ----
+let camionForn = null;
 function disegnaCamion() {
-  const fermate = FORNITORI.map(f => ({
-    f, voci: f.prodotti.map((p, r) => ({ p, r, q: +riga(selData, f.id, r).c[camionSel - 1] || 0 })).filter(v => v.q > 0),
-  })).filter(x => x.voci.length);
-  const car = S.caricati[`${selData}|${camionSel}`] || {};
-  const totVoci = fermate.reduce((a, x) => a + x.voci.length, 0);
-  const fatte = fermate.reduce((a, x) => a + x.voci.filter(v => car[`${x.f.id}-${v.r}`]).length, 0);
-  const totCartoni = fermate.reduce((a, x) => a + x.voci.reduce((b, v) => b + v.q, 0), 0);
-
+  const conProd = FORNITORI.filter(f => f.prodotti.length);
+  if (!conProd.some(f => f.id === camionForn)) camionForn = conProd[0]?.id;
+  const i = camionSel - 1;
+  const totCam = f => f.prodotti.reduce((a, _, r) => a + (+riga(selData, f.id, r).c[i] || 0), 0);
+  const f = camionForn ? fornitore(camionForn) : null;
   document.getElementById('vistaCamion').innerHTML = `
     <div class="riga-data">
       <label>Giorno <input type="date" id="dataCamion" value="${selData}"></label>
@@ -1709,56 +1816,83 @@ function disegnaCamion() {
     <div class="scelta-camion">
       ${CAMION.map(c => `<button class="${c === camionSel ? 'attivo' : ''}" data-c="${c}" style="${c === camionSel ? `color:var(--c${c})` : ''}"><b>${c}</b>camion</button>`).join('')}
     </div>
-    ${fermate.length ? `
-      <div style="display:flex;justify-content:space-between;font-size:14px">
-        <span><b>${fermate.length}</b> fornitori · <b>${totCartoni}</b> cartoni</span><span>${fatte}/${totVoci} caricati</span>
-      </div>
-      <div class="progresso"><div style="width:${totVoci ? fatte / totVoci * 100 : 0}%"></div></div>
-      <div style="height:10px"></div>
-      ${fermate.map((x, i) => `
-        <div class="tappa">
-          <div class="tappa-testa">
-            <span class="n">${i + 1}</span>
-            <div><h3>${x.f.nome}</h3><div class="ind">${x.f.indirizzo}</div></div>
-            <div class="link">
-              <a href="https://www.openstreetmap.org/search?query=${encodeURIComponent(x.f.nome)}" target="_blank" rel="noopener">🧭 Strada</a>
-            </div>
-          </div>
-          ${x.voci.map(v => { const k = `${x.f.id}-${v.r}`; return `
-            <div class="voce ${car[k] ? 'fatto' : ''}" data-k="${k}" role="checkbox" aria-checked="${!!car[k]}" tabindex="0">
-              <span class="check">${car[k] ? '✓' : ''}</span>
-              <span class="nome-voce">${v.p[1]}</span>
-              <span class="qta">${v.q} <small>ct</small></span>
-            </div>`; }).join('')}
-        </div>`).join('')}`
-    : `<div class="vuoto-camion">Nessun ritiro per il camion ${camionSel} in questo giorno.</div>`}
-  `;
+    <div class="camion-forn" role="tablist">
+      ${conProd.map(x => { const t = totCam(x); return `<button class="${x.id === camionForn ? 'attivo' : ''}" data-cf="${x.id}">${x.nome}${t ? ` <b>${t}</b>` : ''}</button>`; }).join('')}
+    </div>
+    ${f ? `<div class="camion-foglio">
+      <table class="griglia griglia-camion">
+        <thead><tr><th>Prodotto</th><th class="num th-c${camionSel}">${ic('camion')} ${camionSel}</th></tr></thead>
+        <tbody>${f.prodotti.map((p, r) => { const q = +riga(selData, f.id, r).c[i] || 0; return `<tr class="${q ? 'ha-qta' : ''}">
+          <td class="testo prod">${p[1]}${p[0] ? `<div class="cod-sotto">${p[0]}</div>` : ''}</td>
+          <td class="num camion"><input inputmode="numeric" data-r="${r}" value="${q || ''}" aria-label="${p[1]} camion ${camionSel}"></td></tr>`; }).join('')}</tbody>
+        <tfoot><tr><td>Totale camion ${camionSel}</td><td class="num" id="totCam">${totCam(f) || ''}</td></tr></tfoot>
+      </table>
+      <p class="nota-foglio">Quello che scrivi qui finisce nella colonna del camion ${camionSel} del foglio dell'ufficio, che vede il totale.</p>
+    </div>` : '<div class="vuoto-camion">Nessun fornitore con prodotti.</div>'}`;
   document.getElementById('dataCamion').onchange = e => { if (e.target.value) { selData = e.target.value; disegnaTutto(); } };
   document.querySelectorAll('.scelta-camion button').forEach(b => b.onclick = () => { camionSel = +b.dataset.c; disegnaCamion(); });
-  document.querySelectorAll('.voce').forEach(v => {
-    const tocca = () => {
-      const chiave = `${selData}|${camionSel}`; const m = (S.caricati[chiave] ??= {});
-      m[v.dataset.k] = !m[v.dataset.k]; ultimoSpunto = v.dataset.k; salva(); disegnaCamion();
+  document.querySelectorAll('.camion-forn button').forEach(b => b.onclick = () => { camionForn = b.dataset.cf; disegnaCamion(); });
+  document.querySelectorAll('.griglia-camion input').forEach(inp => {
+    inp.oninput = () => {
+      const r = +inp.dataset.r; const v = parseInt(inp.value.replace(/\D/g, ''), 10) || 0;
+      const o = structuredClone(riga(selData, f.id, r)); o.c[i] = v;
+      ((S.ordini[selData] ??= {})[f.id] ??= {})[r] = o; salva();
+      inp.closest('tr').classList.toggle('ha-qta', !!v);
+      document.getElementById('totCam').textContent = totCam(f) || '';
+      const pill = document.querySelector(`.camion-forn button[data-cf="${f.id}"]`); const t = totCam(f);
+      pill.innerHTML = `${f.nome}${t ? ` <b>${t}</b>` : ''}`;
     };
-    v.onclick = tocca; v.onkeydown = e => { if (e.key === ' ' || e.key === 'Enter') { e.preventDefault(); tocca(); } };
+    inp.onfocus = () => inp.select();
+    inp.onkeydown = e => {
+      const d = e.key === 'Enter' || e.key === 'ArrowDown' ? 1 : e.key === 'ArrowUp' ? -1 : 0; if (!d) return;
+      e.preventDefault(); document.querySelector(`.griglia-camion input[data-r="${+inp.dataset.r + d}"]`)?.focus();
+    };
   });
-  if (ultimoSpunto) { anima(document.querySelector(`.voce[data-k="${ultimoSpunto}"] .check`), 'anim-pop'); ultimoSpunto = null; }
   cascata();
+}
+
+// ---- ordini fatti, fornitore per fornitore ----
+function disegnaStorico() {
+  const date = Object.keys(S.ordini).concat(Object.keys(S.invii).map(k => k.split('|')[0]));
+  const uniche = [...new Set(date)].sort().reverse();
+  const giorno = d => daIso(d).toLocaleDateString('it-IT', { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' });
+  const schede = FORNITORI.map(f => {
+    const ordini = uniche.filter(d => totFornitore(d, f.id) > 0 || S.invii[`${d}|${f.id}`]);
+    return `<section class="scheda-storico">
+      <div class="storico-testa"><h3>${f.nome}</h3><span>${ordini.length} ${ordini.length === 1 ? 'ordine' : 'ordini'}</span></div>
+      ${ordini.length ? ordini.map(d => { const st = statoOrdine(d, f.id); const nProd = f.prodotti.filter((_, r) => totRiga(riga(d, f.id, r)) > 0).length; return `
+        <button class="riga-storico" data-f="${f.id}" data-d="${d}">
+          <span class="data">${giorno(d)}</span>
+          <span class="det">${nProd} ${nProd === 1 ? 'prodotto' : 'prodotti'} · <b>${totFornitore(d, f.id)}</b> cartoni</span>
+          <span class="st st-${st}">${NOMI_STATO[st]}</span>
+        </button>`; }).join('') : '<p class="nota" style="margin:8px 16px 16px">Nessun ordine ancora.</p>'}
+    </section>`;
+  }).join('');
+  document.getElementById('vistaStorico').innerHTML = `<h2>Ordini per fornitore</h2><div class="griglia-storico">${schede}</div>`;
+  document.querySelectorAll('.riga-storico').forEach(b => b.onclick = () => { selForn = b.dataset.f; selData = b.dataset.d; mostraMobile('foglio'); });
 }
 
 // ---- navigazione ----
 let vista = 'ordini';
 // all'apertura e cambiando schermata entra gia' il riquadro intero (animazione nel CSS): niente cascata sopra, se no si muove due volte
-const senzaCascata = () => Object.assign(chiaviCascata, { lista: selData, foglio: `${selForn}|${selData}`, camion: `${selData}|${camionSel}` });
+const senzaCascata = () => Object.assign(chiaviCascata, { lista: selData, foglio: `${selForn}|${selData}`, camion: `${selData}|${camionSel}|${camionForn}` });
 function impostaVista(v) {
   vista = v; senzaCascata();
   document.getElementById('vistaOrdini').hidden = v !== 'ordini';
   document.getElementById('vistaCamion').hidden = v !== 'camion';
+  document.getElementById('vistaStorico').hidden = v !== 'storico';
+  document.getElementById('vistaInizio').hidden = v !== 'inizio';
+  const ufficio = v === 'ordini' || v === 'storico';
+  document.getElementById('tastiUfficio').hidden = !ufficio;
+  document.getElementById('navMobile').hidden = !ufficio;
+  document.getElementById('etichettaCamion').hidden = v !== 'camion';
+  document.getElementById('btnEsci').hidden = v === 'inizio';
+  document.body.classList.toggle('senza-nav', !ufficio);
   document.querySelectorAll('.viste button').forEach(b => b.classList.toggle('attiva', b.dataset.vista === v));
   disegnaTutto();
 }
 function mostraMobile(quale) {
-  if (quale === 'camion') { impostaVista('camion'); }
+  if (quale === 'storico') { impostaVista('storico'); }
   else {
     if (vista !== 'ordini') impostaVista('ordini'); else disegnaTutto();
     document.getElementById('colFoglio').classList.toggle('nascosto-mobile', quale !== 'foglio');
@@ -1768,13 +1902,17 @@ function mostraMobile(quale) {
   document.querySelectorAll('#navMobile button').forEach(b => b.classList.toggle('attiva', b.dataset.m === quale));
   if (window.matchMedia('(max-width: 760px)').matches) window.scrollTo(0, 0);
 }
-document.querySelectorAll('.viste button').forEach(b => b.onclick = () => impostaVista(b.dataset.vista));
+document.querySelectorAll('.viste button').forEach(b => b.onclick = () => mostraMobile(b.dataset.vista === 'storico' ? 'storico' : 'foglio'));
+document.querySelectorAll('[data-entra]').forEach(b => b.onclick = () => b.dataset.entra === 'camion' ? impostaVista('camion') : mostraMobile('foglio'));
+document.getElementById('btnEsci').onclick = () => impostaVista('inizio');
 document.querySelectorAll('#navMobile button').forEach(b => b.onclick = () => mostraMobile(b.dataset.m));
 document.getElementById('mesePrec').onclick = () => { meseVisto.setMonth(meseVisto.getMonth() - 1); disegnaCalendario(); };
 document.getElementById('meseSucc').onclick = () => { meseVisto.setMonth(meseVisto.getMonth() + 1); disegnaCalendario(); };
 
 function disegnaTutto() {
   if (vista === 'camion') return disegnaCamion();
+  if (vista === 'storico') return disegnaStorico();
+  if (vista === 'inizio') return;
   disegnaFornitori(); disegnaFoglio(); disegnaCalendario();
   cascata();
 }
@@ -1785,11 +1923,12 @@ function toast(msg) {
   clearTimeout(timerToast); timerToast = setTimeout(() => t.classList.remove('su'), 2600);
 }
 
-// sul telefono si parte dal foglio; ?vista=camion apre direttamente la parte autisti
+// si parte dalla scelta Ufficio / Camion; ?vista=camion o ?m=foglio|calendario|storico saltano la scelta
 const par = new URLSearchParams(location.search);
 senzaCascata();
-if (par.get('vista') === 'camion') { mostraMobile('camion'); }
-else { mostraMobile(par.get('m') || 'foglio'); }
+if (par.get('vista') === 'camion') impostaVista('camion');
+else if (par.get('m')) mostraMobile(par.get('m'));
+else impostaVista('inizio');
 </script>
 </body>
 </html>

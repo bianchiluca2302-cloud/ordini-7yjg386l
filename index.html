@@ -586,8 +586,8 @@
       background: #fff; border-color: #fff; color: var(--accento2); -webkit-text-stroke: .45px currentColor;
       box-shadow: 0 0 0 3px #fff, 0 0 0 4px rgba(47,122,82,.55), 0 4px 14px rgba(31,61,43,.12); }
     .btn.lieve:hover:not(:disabled) { background: var(--tinta); border-color: transparent; -webkit-text-stroke: .45px currentColor; box-shadow: 0 0 0 3px var(--tinta); }
-    .viste button:not(.attiva):hover { background: rgba(255,255,255,.22); -webkit-text-stroke: .45px currentColor; box-shadow: 0 0 0 3px rgba(255,255,255,.22); }
-    .viste button.attiva:hover { box-shadow: 0 0 0 3px #fff, 0 6px 18px rgba(0,0,0,.22); }
+    /* Ufficio/Camion: niente anello (sul verde scuro lasciava una riga bianca attorno al tasto), si schiarisce solo il fondo */
+    .viste button:not(.attiva):hover { background: rgba(255,255,255,.22); }
     /* pillole verdi: la scatola cresce di 3px per lato (bordo + margine negativo), il fondo la copre tutta; luce che passa una volta */
     .btn.primario:hover:not(:disabled), .filtro-stati button.attivo:hover {
       background: linear-gradient(105deg, transparent 38%, rgba(255,255,255,.5) 50%, transparent 62%) -150% 0 / 60% 100% no-repeat border-box, var(--verde-hover);
@@ -811,8 +811,9 @@ function cascata() {
   if (vista === 'camion') {
     if (cambia('camion', `${selData}|${camionSel}`)) parti('#vistaCamion .riga-data, #vistaCamion .scelta-camion, #vistaCamion .tappa', 8);
   } else {
-    if (cambia('lista', selData)) { parti('#listaFornitori .forn', 8); parti('#eventi .evento', 6); }
-    if (cambia('foglio', `${selForn}|${selData}`)) { parti('#colFoglio .testa-foglio', 1); parti('#colFoglio tbody tr[data-r]', 10, 1); }
+    if (cambia('lista', selData)) { parti('#listaFornitori .forn-riga, #listaFornitori .forn.nuovo', 8); parti('#eventi .evento', 6); }
+    // la tabella entra tutta insieme: le righe da sole scivolerebbero sotto le linee della griglia, che restano ferme
+    if (cambia('foglio', `${selForn}|${selData}`)) { parti('#colFoglio .testa-foglio', 1); parti('#colFoglio .tabella-wrap', 1, 1); }
   }
   if (lavori.length) requestAnimationFrame(() => lavori.forEach(f => f()));
 }
@@ -1652,8 +1653,10 @@ function disegnaCamion() {
 
 // ---- navigazione ----
 let vista = 'ordini';
+// all'apertura e cambiando schermata entra gia' il riquadro intero (animazione nel CSS): niente cascata sopra, se no si muove due volte
+const senzaCascata = () => Object.assign(chiaviCascata, { lista: selData, foglio: `${selForn}|${selData}`, camion: `${selData}|${camionSel}` });
 function impostaVista(v) {
-  vista = v; chiaviCascata.lista = chiaviCascata.foglio = chiaviCascata.camion = '';
+  vista = v; senzaCascata();
   document.getElementById('vistaOrdini').hidden = v !== 'ordini';
   document.getElementById('vistaCamion').hidden = v !== 'camion';
   document.querySelectorAll('.viste button').forEach(b => b.classList.toggle('attiva', b.dataset.vista === v));
@@ -1689,6 +1692,7 @@ function toast(msg) {
 
 // sul telefono si parte dal foglio; ?vista=camion apre direttamente la parte autisti
 const par = new URLSearchParams(location.search);
+senzaCascata();
 if (par.get('vista') === 'camion') { mostraMobile('camion'); }
 else { mostraMobile(par.get('m') || 'foglio'); }
 </script>

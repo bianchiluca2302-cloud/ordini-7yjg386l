@@ -598,13 +598,11 @@
     .btn.lieve:hover:not(:disabled) { background: var(--tinta); border-color: transparent; -webkit-text-stroke: .45px currentColor; box-shadow: 0 0 0 3px var(--tinta); }
     /* Ufficio/Camion: niente anello (sul verde scuro lasciava una riga bianca attorno al tasto), si schiarisce solo il fondo */
     .viste button:not(.attiva):hover { background: rgba(255,255,255,.22); }
-    /* pillole verdi: la scatola cresce di 3px per lato (bordo + margine negativo), il fondo la copre tutta; luce che passa una volta */
+    /* pillole verdi: crescono di 3px per lato con un anello d'ombra (non cambia misure ne' margini: gli altri elementi non si muovono mai); luce che passa una volta */
     .btn.primario:hover:not(:disabled), .filtro-stati button.attivo:hover {
       background: linear-gradient(105deg, transparent 38%, rgba(255,255,255,.5) 50%, transparent 62%) -150% 0 / 60% 100% no-repeat border-box, var(--verde-hover);
-      border-width: 4px; margin: -3px; box-shadow: 0 11px 26px rgba(31,61,43,.40); -webkit-text-stroke: .45px currentColor;
+      box-shadow: 0 0 0 3px #3a8c61, 0 11px 26px rgba(31,61,43,.40); -webkit-text-stroke: .45px currentColor;
       animation: luce 750ms cubic-bezier(.4,0,.2,1) 1; }
-    .btn.primario:hover:not(:disabled) { min-height: 46px; }
-    .filtro-stati button.attivo:hover { min-height: 24px; }
     .btn:disabled:hover { box-shadow: none; -webkit-text-stroke: 0; }
     /* i numeri sono gia' in grassetto: il contorno li impasta */
     .filtro-stati button b, .scelta-camion button b { -webkit-text-stroke: 0; }

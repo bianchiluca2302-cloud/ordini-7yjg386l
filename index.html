@@ -76,10 +76,10 @@
     padding: 4px 8px; border-radius: 999px; background: color-mix(in srgb, currentColor 13%, transparent);
   }
   .pill-st::before { content: ''; width: 6px; height: 6px; border-radius: 50%; background: currentColor; }
-  .filtro-stati { display: flex; flex-wrap: wrap; gap: 4px; padding: 0 16px 8px; }
+  .filtro-stati { display: flex; flex-wrap: wrap; gap: 8px; padding: 0 16px 8px; }
   /* computer: "Tutti" lungo come due pillole, sotto le altre quattro due per riga, tutte della stessa larghezza */
   @media (min-width: 761px) {
-    .filtro-stati { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .filtro-stati { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }  /* 8: l'anello al mouse cresce di 4px per lato e non tocca le vicine */
     .filtro-stati button { display: flex; align-items: center; justify-content: center; white-space: nowrap; padding: 4px; }
     .filtro-stati button[data-s=tutti] { grid-column: 1 / -1; }
   }
@@ -379,7 +379,7 @@
     main.ordini { display: block; height: auto; padding-bottom: 76px; }
     .fornitori { border-right: 0; border-bottom: 1px solid var(--bordo); }
     .fornitori h2 { display: none; }
-    .filtro-stati { flex-wrap: nowrap; overflow-x: auto; padding-top: 8px; padding-bottom: 0; }
+    .filtro-stati { flex-wrap: nowrap; overflow-x: auto; padding-top: 8px; padding-bottom: 4px; } /* spazio sopra e sotto: la striscia taglia l'anello delle pillole al mouse */
     .lista-forn { display: flex; overflow-x: auto; gap: 8px; padding: 8px 16px; scroll-snap-type: x mandatory; }
     .forn {
       width: auto; flex: none; border: 1px solid var(--bordo); border-radius: 999px; padding: 8px 16px 8px 8px;
@@ -586,6 +586,8 @@
     transition: box-shadow 260ms var(--molla), background-color 160ms var(--ease), border-color 160ms var(--ease), color 160ms var(--ease),
       margin 240ms var(--molla), border-width 240ms var(--molla), min-height 240ms var(--molla), -webkit-text-stroke-width 200ms var(--ease); }
   .btn.primario, .filtro-stati button.attivo { border: 1px solid transparent; }
+  .filtro-stati button { position: relative; }
+  .filtro-stati button:hover { z-index: 1; }
   .filtro-stati button.attivo { background: var(--verde-luce); box-shadow: 0 6px 16px -4px rgba(31,61,43,.4); }
   @media (hover: hover) {
     /* pillole chiare: fondo bianco pieno, il bordo sparisce e ricompare 3px piu' fuori */

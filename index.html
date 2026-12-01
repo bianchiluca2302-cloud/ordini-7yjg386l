@@ -76,10 +76,13 @@
     padding: 4px 8px; border-radius: 999px; background: color-mix(in srgb, currentColor 13%, transparent);
   }
   .pill-st::before { content: ''; width: 6px; height: 6px; border-radius: 50%; background: currentColor; }
-  .filtro-stati { display: flex; flex-wrap: wrap; gap: 8px; padding: 0 16px 8px; }
+  .filtro-stati { display: flex; flex-wrap: wrap; gap: 4px; padding: 0 16px 8px; }
+  .fornitori h2 { display: flex; align-items: center; justify-content: space-between; }
+  .fornitori h2 .tutti-titolo { padding: 0; text-transform: none; letter-spacing: 0; font-weight: 400; }
+  @media (min-width: 761px) { #filtroStati button[data-s=tutti] { display: none; } }
   .filtro-stati button {
     flex: none; border: 1px solid var(--bordo); background: #fff; border-radius: 999px; padding: 4px 8px;
-    font-size: 12.5px; color: var(--muto);
+    font-size: 12px; line-height: 1.2; color: var(--muto);
   }
   .filtro-stati button b { color: var(--testo, inherit); margin-left: 4px; }
   .filtro-stati button.attivo { background: var(--verde); border-color: var(--verde); color: #fff; }
@@ -565,8 +568,8 @@
   .anim-lampo { animation: lampo 1100ms ease-out; }
 
   /* il numero delle cose da inviare pulsa */
-  .filtro-stati button b { display: inline-grid; place-items: center; min-width: 20px; height: 20px; padding: 0 8px; margin-left: 8px;
-    border-radius: 999px; background: var(--tinta); color: var(--testo); font-size: 12px; }
+  .filtro-stati button b { display: inline-grid; place-items: center; min-width: 16px; height: 16px; padding: 0 4px; margin-left: 4px;
+    border-radius: 999px; background: var(--tinta); color: var(--testo); font-size: 11px; line-height: 1; }
   .filtro-stati button.attivo b { background: rgba(255,255,255,.25); color: #fff; }
   .filtro-stati button b.ping { background: var(--ambra); color: #fff; animation: impulso 2.4s ease-out infinite; }
 
@@ -596,7 +599,7 @@
       border-width: 4px; margin: -3px; box-shadow: 0 11px 26px rgba(31,61,43,.40); -webkit-text-stroke: .45px currentColor;
       animation: luce 750ms cubic-bezier(.4,0,.2,1) 1; }
     .btn.primario:hover:not(:disabled) { min-height: 46px; }
-    .filtro-stati button.attivo:hover { min-height: 34px; }
+    .filtro-stati button.attivo:hover { min-height: 24px; }
     .btn:disabled:hover { box-shadow: none; -webkit-text-stroke: 0; }
     /* i numeri sono gia' in grassetto: il contorno li impasta */
     .filtro-stati button b, .scelta-camion button b { -webkit-text-stroke: 0; }
@@ -643,7 +646,7 @@
 
 <main class="ordini" id="vistaOrdini">
   <aside class="fornitori" id="colFornitori">
-    <h2>Fornitori</h2>
+    <h2><span>Fornitori</span><span class="filtro-stati tutti-titolo" id="filtroTutti"></span></h2>
     <div class="filtro-stati" id="filtroStati"></div>
     <div class="lista-forn" id="listaFornitori"></div>
   </aside>
@@ -903,10 +906,12 @@ function disegnaFornitori() {
   FORNITORI.forEach((f, i) => { const k = `${selData}|${f.id}`; if (statoVisto[k] !== undefined && statoVisto[k] !== stati[i]) cambiati.add(f.id); statoVisto[k] = stati[i]; });
   setTimeout(() => { cambiati = new Set(); }, 0);
   const chip = (k, nome, n) => `<button data-s="${k}" class="${filtroStato === k ? 'attivo' : ''}">${nome}<b${k === 'pronto' && n ? ' class="ping"' : ''}>${n}</b></button>`;
-  const fs = document.getElementById('filtroStati');
+  // "Tutti" sta accanto al titolo sul computer e davanti agli altri sul telefono (dove il titolo non c'e')
+  const fs = document.getElementById('filtroStati'), ft = document.getElementById('filtroTutti');
+  ft.innerHTML = chip('tutti', 'Tutti', FORNITORI.length);
   fs.innerHTML = chip('tutti', 'Tutti', FORNITORI.length) +
     Object.keys(NOMI_STATO).map(k => chip(k, NOMI_STATO[k], stati.filter(s => s === k).length)).join('');
-  fs.querySelectorAll('button').forEach(b => b.onclick = () => { filtroStato = b.dataset.s; disegnaFornitori(); });
+  [ft, fs].forEach(c => c.querySelectorAll('button').forEach(b => b.onclick = () => { filtroStato = b.dataset.s; disegnaFornitori(); }));
 
   const el = document.getElementById('listaFornitori');
   el.innerHTML = FORNITORI.filter((f, i) => filtroStato === 'tutti' || stati[i] === filtroStato).map(f => `

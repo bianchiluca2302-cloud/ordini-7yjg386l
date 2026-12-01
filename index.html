@@ -77,9 +77,12 @@
   }
   .pill-st::before { content: ''; width: 6px; height: 6px; border-radius: 50%; background: currentColor; }
   .filtro-stati { display: flex; flex-wrap: wrap; gap: 4px; padding: 0 16px 8px; }
-  .fornitori h2 { display: flex; align-items: center; justify-content: space-between; }
-  .fornitori h2 .tutti-titolo { padding: 0; text-transform: none; letter-spacing: 0; font-weight: 400; }
-  @media (min-width: 761px) { #filtroStati button[data-s=tutti] { display: none; } }
+  /* computer: "Tutti" lungo come due pillole, sotto le altre quattro due per riga, tutte della stessa larghezza */
+  @media (min-width: 761px) {
+    .filtro-stati { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .filtro-stati button { display: flex; align-items: center; justify-content: center; white-space: nowrap; padding: 4px; }
+    .filtro-stati button[data-s=tutti] { grid-column: 1 / -1; }
+  }
   .filtro-stati button {
     flex: none; border: 1px solid var(--bordo); background: #fff; border-radius: 999px; padding: 4px 8px;
     font-size: 12px; line-height: 1.2; color: var(--muto);
@@ -646,7 +649,7 @@
 
 <main class="ordini" id="vistaOrdini">
   <aside class="fornitori" id="colFornitori">
-    <h2><span>Fornitori</span><span class="filtro-stati tutti-titolo" id="filtroTutti"></span></h2>
+    <h2>Fornitori</h2>
     <div class="filtro-stati" id="filtroStati"></div>
     <div class="lista-forn" id="listaFornitori"></div>
   </aside>
@@ -906,12 +909,10 @@ function disegnaFornitori() {
   FORNITORI.forEach((f, i) => { const k = `${selData}|${f.id}`; if (statoVisto[k] !== undefined && statoVisto[k] !== stati[i]) cambiati.add(f.id); statoVisto[k] = stati[i]; });
   setTimeout(() => { cambiati = new Set(); }, 0);
   const chip = (k, nome, n) => `<button data-s="${k}" class="${filtroStato === k ? 'attivo' : ''}">${nome}<b${k === 'pronto' && n ? ' class="ping"' : ''}>${n}</b></button>`;
-  // "Tutti" sta accanto al titolo sul computer e davanti agli altri sul telefono (dove il titolo non c'e')
-  const fs = document.getElementById('filtroStati'), ft = document.getElementById('filtroTutti');
-  ft.innerHTML = chip('tutti', 'Tutti', FORNITORI.length);
+  const fs = document.getElementById('filtroStati');
   fs.innerHTML = chip('tutti', 'Tutti', FORNITORI.length) +
     Object.keys(NOMI_STATO).map(k => chip(k, NOMI_STATO[k], stati.filter(s => s === k).length)).join('');
-  [ft, fs].forEach(c => c.querySelectorAll('button').forEach(b => b.onclick = () => { filtroStato = b.dataset.s; disegnaFornitori(); }));
+  fs.querySelectorAll('button').forEach(b => b.onclick = () => { filtroStato = b.dataset.s; disegnaFornitori(); });
 
   const el = document.getElementById('listaFornitori');
   el.innerHTML = FORNITORI.filter((f, i) => filtroStato === 'tutti' || stati[i] === filtroStato).map(f => `

@@ -262,52 +262,76 @@
   .griglia-camion tfoot td { font-size: 17px; padding: 16px; }
   .griglia-camion tfoot td.num { text-align: center; padding: 16px 8px; }
   .cod-sotto { font-size: 12px; color: var(--muto); font-weight: 400; }
-  main.storico { width: 100%; max-width: 1200px; margin: 0 auto; padding: 24px 16px 96px; }
-  main.storico > h2 { margin: 0 0 16px; }
-  .griglia-storico { display: grid; grid-template-columns: repeat(auto-fill, minmax(340px, 1fr)); gap: 16px; align-items: start; }
-  .scheda-storico { background: #fff; border: 1px solid var(--bordo); border-radius: 16px; overflow: hidden; }
-  .storico-testa { display: flex; align-items: baseline; justify-content: space-between; padding: 16px; border-bottom: 1px solid #f0ece4; }
-  .storico-testa h3 { margin: 0; font-size: 16px; }
-  .storico-testa span { font-size: 12.5px; color: var(--muto); }
-  .riga-storico { display: grid; grid-template-columns: 1fr auto; gap: 4px 8px; width: 100%; text-align: left; padding: 8px 16px; border: 0; border-bottom: 1px solid #f4f1ea; background: transparent; font: inherit; color: var(--testo); cursor: pointer; }
+  /* ===== ORDINI e STATISTICHE: come le altre schermate (vetro, scala 4-8-16-24-32-48) ===== */
+  main.storico { width: 100%; flex: 1; padding: 0 16px 96px; }
+  .pannello-storico { max-width: 1240px; margin: 0 auto; padding: 24px; background: var(--vetro); border: 1px solid var(--bordo); border-radius: 18px; box-shadow: 0 14px 40px -18px rgba(31,61,43,.25); }
+  .testa-storico { display: flex; align-items: flex-end; justify-content: space-between; gap: 16px; margin-bottom: 24px; }
+  .testa-storico h2 { margin: 0; font-size: 22px; letter-spacing: -.01em; }
+  .sotto-storico { margin: 4px 0 0; color: var(--muto); font-size: 13px; }
+  .indietro { border: 0; background: transparent; color: var(--accento); font-size: 13px; font-weight: 600; padding: 4px 0 8px; cursor: pointer; }
+  .indietro:hover { color: var(--accento2); }
+  .griglia-storico { display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 16px; align-items: start; }
+  .colonna-storico { display: grid; gap: 16px; max-width: 640px; }
+  .scheda-storico { background: rgba(255,255,255,.9); border: 1px solid var(--bordo); border-radius: var(--raggio); overflow: hidden; }
+  .storico-testa { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; padding: 16px; border-bottom: 1px solid rgba(31,61,43,.09); }
+  .storico-testa h3 { margin: 0; font-size: 15px; }
+  .storico-testa > span { font-size: 12px; color: var(--muto); }
+  .nome-forn { border: 0; background: transparent; padding: 0; font-size: 16px; font-weight: 650; color: var(--testo); cursor: pointer; text-align: left; }
+  .nome-forn span { color: var(--accento); margin-left: 4px; }
+  .riga-storico { display: grid; grid-template-columns: 1fr auto; gap: 4px 8px; width: 100%; text-align: left; padding: 8px 16px; border: 0; border-bottom: 1px solid rgba(31,61,43,.07); background: transparent; color: var(--testo); cursor: pointer; transition: background-color 160ms var(--ease); }
   .riga-storico:last-child { border-bottom: 0; }
-  .riga-storico:hover { background: var(--verde-chiaro); }
   .riga-storico .data { font-weight: 600; text-transform: capitalize; }
-  .riga-storico .det { grid-column: 1; font-size: 12.5px; color: var(--muto); }
+  .riga-storico .data small { font-weight: 400; color: var(--muto); text-transform: none; margin-left: 4px; }
+  .riga-storico .det { grid-column: 1; font-size: 12px; color: var(--muto); }
   .riga-storico .st { grid-column: 2; grid-row: 1 / 3; align-self: center; font-size: 12px; font-weight: 600; }
-  .testa-storico { display: flex; align-items: flex-end; justify-content: space-between; gap: 16px; margin-bottom: 8px; }
-  .testa-storico h2 { margin: 0; }
-  .indietro { border: 0; background: transparent; color: var(--verde-2); font: inherit; font-size: 14px; padding: 8px 0; cursor: pointer; }
-  .indietro:hover { text-decoration: underline; }
-  .nome-forn { border: 0; background: transparent; padding: 0; font: inherit; font-size: 16px; font-weight: 650; color: var(--testo); cursor: pointer; text-align: left; }
-  .nome-forn span { color: var(--verde-2); margin-left: 4px; }
-  .nome-forn:hover { color: var(--verde-2); }
-  .vedi-tutti { display: block; width: 100%; padding: 16px; border: 0; border-top: 1px solid #f0ece4; background: #faf9f5; font: inherit; font-size: 13px; font-weight: 600; color: var(--verde-2); cursor: pointer; text-align: center; }
-  .vedi-tutti:hover { background: var(--verde-chiaro); }
-  .lista-piena { margin-bottom: 16px; max-width: 640px; }
-  .stat-corpo { max-width: 860px; }
-  .kpi { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; margin: 16px 0 32px; }
-  .kpi div { background: #fff; border: 1px solid var(--bordo); border-radius: 16px; padding: 16px; display: flex; flex-direction: column; gap: 4px; }
-  .kpi b { font-size: 28px; color: var(--verde); font-variant-numeric: tabular-nums; }
-  .kpi span { font-size: 12.5px; color: var(--muto); }
-  @media (max-width: 640px) { .kpi { grid-template-columns: 1fr 1fr; } .testa-storico { flex-direction: column; align-items: flex-start; } }
-  .sez-stat { font-size: 15px; margin: 32px 0 8px; }
-  .barre { display: flex; align-items: flex-end; gap: 8px; height: 196px; padding: 32px 16px 0; background: #fff; border: 1px solid var(--bordo); border-radius: 16px; }
-  .barra { flex: 1; height: 100%; display: flex; flex-direction: column; justify-content: flex-end; align-items: center; gap: 4px; min-width: 0; }
+  .vedi-tutti { display: block; width: 100%; padding: 16px; border: 0; border-top: 1px solid rgba(31,61,43,.09); background: var(--tinta); font-size: 13px; font-weight: 600; color: var(--accento2); cursor: pointer; text-align: center; transition: background-color 160ms var(--ease); }
+  @media (hover: hover) { .riga-storico:hover { background: var(--tinta); } .vedi-tutti:hover { background: rgba(47,122,82,.16); } .nome-forn:hover { color: var(--accento); } }
+  /* statistiche */
+  .barra-periodo { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px; margin-bottom: 24px; padding: 16px; background: rgba(255,255,255,.9); border: 1px solid var(--bordo); border-radius: var(--raggio); }
+  .periodi { display: flex; flex-wrap: wrap; gap: 8px; }
+  .periodi button { border: 1px solid var(--bordo); background: rgba(255,255,255,.8); color: var(--muto); border-radius: 999px; padding: 4px 16px; font-size: 13px; cursor: pointer; transition: background-color 160ms var(--ease), border-color 160ms var(--ease); }
+  .periodi button.attivo { background: linear-gradient(135deg, #4aa777, var(--accento) 50%, var(--accento2)); border-color: transparent; color: #fff; box-shadow: 0 4px 14px -4px rgba(31,61,43,.5); }
+  .date-per { display: flex; flex-wrap: wrap; gap: 16px; }
+  .date-per label { display: flex; align-items: center; gap: 8px; font-size: 13px; color: var(--muto); }
+  .date-per input { border: 1px solid var(--bordo); border-radius: 12px; padding: 4px 8px; background: #fff; color: var(--testo); min-height: 36px; }
+  .date-per input:focus-visible { outline-offset: 0; border-color: var(--accento); }
+  .kpi { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; margin: 0 0 32px; }
+  .kpi div { background: rgba(255,255,255,.9); border: 1px solid var(--bordo); border-radius: var(--raggio); padding: 16px; display: flex; flex-direction: column; gap: 4px; }
+  .kpi b { font-size: 32px; line-height: 1.1; color: var(--accento2); font-variant-numeric: tabular-nums; letter-spacing: -.01em; }
+  .kpi span { font-size: 12px; color: var(--muto); }
+  .sez-stat { margin: 32px 0 8px; font-size: 12px; font-weight: 600; text-transform: uppercase; letter-spacing: .06em; color: var(--muto); }
+  .sez-stat small { font-weight: 400; margin-left: 4px; }
+  .nota-stat { margin: 8px 0 0; font-size: 12px; color: var(--muto); }
+  .vuoto-stat { padding: 48px 16px; text-align: center; color: var(--muto); background: rgba(255,255,255,.9); border: 1px dashed var(--bordo); border-radius: var(--raggio); }
+  .barre { display: flex; align-items: flex-end; gap: 8px; height: 224px; padding: 32px 16px 0; background: rgba(255,255,255,.9); border: 1px solid var(--bordo); border-radius: var(--raggio); }
+  .barra { flex: 1; height: 100%; display: flex; flex-direction: column; align-items: center; min-width: 0; }
   .barra .asta { position: relative; flex: 1; width: 100%; }
-  .barra i { position: absolute; bottom: 0; left: 50%; transform: translateX(-50%); display: block; width: 100%; max-width: 48px; min-height: 2px; border-radius: 8px 8px 0 0; background: var(--verde-2); }
+  .barra i { position: absolute; bottom: 0; left: 50%; transform: translateX(-50%); display: block; width: 100%; max-width: 48px; min-height: 2px; border-radius: 8px 8px 0 0; background: linear-gradient(180deg, #4aa777, var(--accento2)); }
   .barra .val { position: absolute; left: 0; right: 0; text-align: center; font-size: 12px; font-weight: 600; font-variant-numeric: tabular-nums; }
-  .barra .et { font-size: 11px; color: var(--muto); padding: 4px 0 8px; }
-  .tab-stat { background: #fff; border: 1px solid var(--bordo); border-radius: 16px; overflow-x: auto; }
+  .barra .et { font-size: 11px; color: var(--muto); padding: 8px 0; }
+  .tab-stat { background: rgba(255,255,255,.9); border: 1px solid var(--bordo); border-radius: var(--raggio); overflow-x: auto; }
   .tab-stat table { width: 100%; border-collapse: collapse; font-size: 14px; }
-  .tab-stat th, .tab-stat td { padding: 8px 16px; border-bottom: 1px solid #f0ece4; text-align: left; white-space: nowrap; }
+  .tab-stat th, .tab-stat td { padding: 8px 16px; border-bottom: 1px solid rgba(31,61,43,.09); text-align: left; white-space: nowrap; }
   .tab-stat tr:last-child td { border-bottom: 0; }
-  .tab-stat th { background: #f6f3ec; font-size: 12px; text-transform: uppercase; letter-spacing: .4px; color: var(--muto); }
+  .tab-stat th { background: #f1f6f2; font-size: 12px; text-transform: uppercase; letter-spacing: .06em; color: var(--muto); font-weight: 600; }
   .tab-stat .n { text-align: right; font-variant-numeric: tabular-nums; }
-  .top { list-style: none; margin: 0; padding: 0; background: #fff; border: 1px solid var(--bordo); border-radius: 16px; }
-  .top li { display: flex; justify-content: space-between; gap: 16px; padding: 8px 16px; border-bottom: 1px solid #f0ece4; }
+  .top, .elenco-periodo { list-style: none; margin: 0; padding: 0; background: rgba(255,255,255,.9); border: 1px solid var(--bordo); border-radius: var(--raggio); overflow: hidden; }
+  .top li { display: flex; justify-content: space-between; gap: 16px; padding: 8px 16px; border-bottom: 1px solid rgba(31,61,43,.09); }
   .top li:last-child { border-bottom: 0; }
   .top small { color: var(--muto); margin-left: 4px; }
+  @media (max-width: 760px) {
+    main.storico { padding: 0 8px 96px; }
+    .pannello-storico { padding: 16px; border-radius: 16px; }
+    .testa-storico { flex-direction: column; align-items: flex-start; }
+    .kpi { grid-template-columns: 1fr 1fr; }
+    .kpi b { font-size: 24px; }
+    .barra-periodo { padding: 8px; }
+    .periodi { flex-wrap: nowrap; overflow-x: auto; padding: 4px; margin: -4px; }
+    .periodi button { flex: none; }
+    .date-per { width: 100%; }
+    .date-per label { flex: 1 1 100%; display: grid; grid-template-columns: 32px 1fr; }
+    .date-per input { flex: 1; min-width: 0; font-size: 16px; }
+  }
   .btn-rotella { padding: 8px; min-width: 40px; }
   .btn-rotella .ic { width: 20px; height: 20px; }
   .evento.avviso-festa { background: #fff4d6; }
@@ -682,6 +706,7 @@
   .foglio { animation: ent 700ms var(--ease) 220ms backwards; }
   .calendario { animation: ent 700ms var(--ease) 300ms backwards; }
   main.camion { animation: ent 600ms var(--ease) backwards; }
+  main.storico { animation: ent 600ms var(--ease) backwards; }
   .ent { animation: ent 650ms var(--ease) backwards; animation-delay: calc(var(--i, 0) * 55ms + 120ms); }
   .anim { animation: entra 280ms var(--ease) both; }
   .anim-pop { animation: pop 360ms var(--ease) both; }
@@ -938,7 +963,7 @@ const anima = (el, cls) => {
   el.addEventListener('animationend', fine);
 };
 // entrata a cascata: solo quando cambia la vista (fornitore, giorno, camion), non a ogni tasto battuto
-const chiaviCascata = { lista: '', foglio: '', camion: '' };
+const chiaviCascata = { lista: '', foglio: '', camion: '', storico: '' };
 function cascata() {
   const lavori = [];
   // si applica un fotogramma dopo, sul disegno finale: la vista a volte si ridisegna due volte di seguito
@@ -951,6 +976,8 @@ function cascata() {
   const cambia = (nome, k) => { if (chiaviCascata[nome] === k) return false; chiaviCascata[nome] = k; return !senzaMovimento(); };
   if (vista === 'camion') {
     if (cambia('camion', `${selData}|${camionSel}|${camionForn}`)) parti('#vistaCamion .riga-data, #vistaCamion .scelta-camion, #vistaCamion .camion-forn, #vistaCamion .camion-foglio', 8);
+  } else if (vista === 'storico') {
+    if (cambia('storico', `${storicoVista.tipo}|${storicoVista.fid}`)) { parti('#vistaStorico .scheda-storico, #vistaStorico .kpi div', 10); }
   } else if (vista === 'ordini') {
     if (cambia('lista', selData)) { parti('#listaFornitori .forn-riga, #listaFornitori .forn.nuovo', 8); parti('#eventi .evento', 6); }
     // la tabella entra tutta insieme: le righe da sole scivolerebbero sotto le linee della griglia, che restano ferme
@@ -1945,95 +1972,137 @@ function disegnaCamion() {
 
 // ---- ordini fatti: elenco per fornitore (ultimi 3), pagina del fornitore con tutto lo storico, statistiche ----
 let storicoVista = { tipo: 'lista', fid: null };
-const ULTIMI = 3, SETTIMANE = 8;
+const ULTIMI = 3, MAX_SETT = 52, MAX_ORDINI_PERIODO = 40;
 const giornoLungo = d => daIso(d).toLocaleDateString('it-IT', { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' });
+const giornoBreveIt = d => daIso(d).toLocaleDateString('it-IT', { day: 'numeric', month: 'short' });
 const lunediDi = d => { const x = daIso(d); x.setDate(x.getDate() - ((x.getDay() + 6) % 7)); return iso(x); };
+const sommaGiorni = (d, n) => { const x = daIso(d); x.setDate(x.getDate() + n); return iso(x); };
 const ordiniDi = fid => [...new Set(Object.keys(S.ordini).concat(Object.keys(S.invii).map(k => k.split('|')[0])))]
   .filter(d => totFornitore(d, fid) > 0 || S.invii[`${d}|${fid}`]).sort().reverse();
-const rigaStorico = (f, d) => {
+const rigaStorico = (f, d, conNome) => {
   const st = statoOrdine(d, f.id); const n = f.prodotti.filter((_, r) => totRiga(riga(d, f.id, r)) > 0).length;
   return `<button class="riga-storico" data-f="${f.id}" data-d="${d}">
-    <span class="data">${giornoLungo(d)}</span>
+    <span class="data">${giornoLungo(d)}${conNome ? ` <small>${f.nome}</small>` : ''}</span>
     <span class="det">${n} ${n === 1 ? 'prodotto' : 'prodotti'} · <b>${totFornitore(d, f.id)}</b> cartoni</span>
     <span class="st st-${st}">${NOMI_STATO[st]}</span></button>`;
 };
-// statistiche a settimane (da lunedi'): ultime SETTIMANE, la piu' recente in alto. fids = fornitori considerati
-function statSettimane(fids) {
-  const lun0 = lunediDi(oggi); const out = [];
-  for (let w = 0; w < SETTIMANE; w++) {
-    const l = daIso(lun0); l.setDate(l.getDate() - 7 * w); const k0 = iso(l); const per = {};
-    const fine = new Date(l); fine.setDate(fine.getDate() + 6);
+
+// periodo delle statistiche: scelto con i periodi rapidi o con le due date
+const PERIODI = [['4', 'Ultime 4 settimane'], ['8', 'Ultime 8 settimane'], ['12', 'Ultime 12 settimane'], ['mese', 'Questo mese'], ['tutto', 'Tutto']];
+function periodo(k) {
+  const finSett = sommaGiorni(lunediDi(oggi), 6);
+  if (k === 'mese') return { da: oggi.slice(0, 8) + '01', a: finSett };
+  if (k === 'tutto') { const ds = Object.keys(S.ordini).filter(d => Object.keys(S.ordini[d]).some(fid => FORNITORI.some(f => f.id === fid) && totFornitore(d, fid) > 0)).sort(); return { da: ds[0] || oggi, a: finSett }; }
+  return { da: sommaGiorni(lunediDi(oggi), -7 * (+k - 1)), a: finSett };
+}
+let statRange = { preset: '8', ...periodo('8') };
+
+// una riga per settimana (da lunedi'), la piu' recente in alto; conta solo i giorni dentro il periodo
+function statSettimane(fids, da, a) {
+  const out = []; let lun = lunediDi(a);
+  while (lun >= lunediDi(da) && out.length < MAX_SETT) {
+    const per = {};
     for (const fid of fids) {
       let ordini = 0, cartoni = 0;
-      for (let i = 0; i < 7; i++) { const d = new Date(l); d.setDate(d.getDate() + i); const t = totFornitore(iso(d), fid); if (t > 0) { ordini++; cartoni += t; } }
+      for (let i = 0; i < 7; i++) { const d = sommaGiorni(lun, i); if (d < da || d > a) continue; const t = totFornitore(d, fid); if (t > 0) { ordini++; cartoni += t; } }
       per[fid] = { ordini, cartoni };
     }
-    out.push({ da: k0, a: iso(fine), per, ordini: fids.reduce((a, f) => a + per[f].ordini, 0), cartoni: fids.reduce((a, f) => a + per[f].cartoni, 0) });
+    out.push({ da: lun, a: sommaGiorni(lun, 6), per, ordini: fids.reduce((x, f) => x + per[f].ordini, 0), cartoni: fids.reduce((x, f) => x + per[f].cartoni, 0) });
+    lun = sommaGiorni(lun, -7);
   }
   return out;
 }
-const etichettaSett = w => `${daIso(w.da).toLocaleDateString('it-IT', { day: 'numeric', month: 'short' })} – ${daIso(w.a).toLocaleDateString('it-IT', { day: 'numeric', month: 'short' })}`;
-function topProdotti(fids, da) {
+const etichettaSett = w => `${giornoBreveIt(w.da)} – ${giornoBreveIt(w.a)}`;
+function topProdotti(fids, da, a) {
   const m = new Map();
   for (const fid of fids) { const f = fornitore(fid);
-    for (const [d, v] of Object.entries(S.ordini)) { if (d < da || !v[fid]) continue;
+    for (const [d, v] of Object.entries(S.ordini)) { if (d < da || d > a || !v[fid]) continue;
       f.prodotti.forEach((p, r) => { const t = totRiga(riga(d, fid, r)); if (t > 0) m.set(`${fid}|${r}`, { nome: p[1], forn: f.nome, t: (m.get(`${fid}|${r}`)?.t || 0) + t }); }); } }
-  return [...m.values()].sort((a, b) => b.t - a.t).slice(0, 5);
+  return [...m.values()].sort((x, y) => y.t - x.t).slice(0, 5);
+}
+function ordiniPeriodo(fids, da, a) {
+  const l = [];
+  for (const [d, v] of Object.entries(S.ordini)) { if (d < da || d > a) continue; for (const fid of fids) if (v[fid] && totFornitore(d, fid) > 0) l.push({ d, fid }); }
+  return l.sort((x, y) => y.d.localeCompare(x.d) || x.fid.localeCompare(y.fid));
+}
+function barraPeriodo() {
+  const r = statRange;
+  return `<div class="barra-periodo">
+    <div class="periodi" role="group" aria-label="Periodo">${PERIODI.map(([k, t]) => `<button type="button" data-per="${k}" class="${r.preset === k ? 'attivo' : ''}">${t}</button>`).join('')}</div>
+    <div class="date-per">
+      <label>Dal <input type="date" id="statDa" value="${r.da}"></label>
+      <label>Al <input type="date" id="statA" value="${r.a}"></label>
+    </div>
+  </div>`;
 }
 function bloccoStat(fids, conForn) {
-  const sett = statSettimane(fids); const max = Math.max(1, ...sett.map(w => w.cartoni));
-  const cron = sett.slice().reverse();
-  const tot = sett.reduce((a, w) => a + w.cartoni, 0), nOrd = sett.reduce((a, w) => a + w.ordini, 0);
-  const top = topProdotti(fids, sett[sett.length - 1].da);
+  const { da, a } = statRange;
+  const sett = statSettimane(fids, da, a);
+  const tot = sett.reduce((x, w) => x + w.cartoni, 0), nOrd = sett.reduce((x, w) => x + w.ordini, 0);
+  if (!nOrd) return `<div class="vuoto-stat">Nessun ordine dal ${giornoBreveIt(da)} al ${giornoBreveIt(a)}. Cambia il periodo qui sopra.</div>`;
+  const max = Math.max(1, ...sett.map(w => w.cartoni)); const cron = sett.slice().reverse();
+  const top = topProdotti(fids, da, a); const elenco = ordiniPeriodo(fids, da, a);
   return `
     <div class="kpi">
-      <div><b>${tot}</b><span>cartoni in ${SETTIMANE} settimane</span></div>
+      <div><b>${tot}</b><span>cartoni nel periodo</span></div>
       <div><b>${nOrd}</b><span>ordini</span></div>
-      <div><b>${nOrd ? Math.round(tot / nOrd) : 0}</b><span>cartoni per ordine</span></div>
-      <div><b>${Math.round(tot / SETTIMANE)}</b><span>cartoni a settimana</span></div>
+      <div><b>${Math.round(tot / nOrd)}</b><span>cartoni per ordine</span></div>
+      <div><b>${Math.round(tot / sett.length)}</b><span>cartoni a settimana</span></div>
     </div>
     <h3 class="sez-stat">Cartoni a settimana</h3>
     <div class="barre" role="img" aria-label="Cartoni per settimana">${cron.map(w => `
       <div class="barra"><div class="asta"><span class="val" style="bottom:calc(${Math.round(w.cartoni / max * 100)}% + 4px)">${w.cartoni || ''}</span><i style="height:${Math.round(w.cartoni / max * 100)}%"></i></div><span class="et">${daIso(w.da).toLocaleDateString('it-IT', { day: 'numeric', month: 'numeric' })}</span></div>`).join('')}</div>
-    <p class="nota" style="margin:0 0 16px">Ogni barra parte dal lunedì indicato.</p>
+    <p class="nota-stat">Ogni barra parte dal lunedì indicato.</p>
     <h3 class="sez-stat">Settimana per settimana</h3>
     <div class="tab-stat"><table>
       <thead><tr><th>Settimana</th>${conForn ? fids.map(id => `<th class="n">${fornitore(id).nome}</th>`).join('') : '<th class="n">Ordini</th>'}<th class="n">${conForn ? 'Totale' : 'Cartoni'}</th></tr></thead>
       <tbody>${sett.map(w => `<tr><td>${etichettaSett(w)}</td>${conForn ? fids.map(id => `<td class="n">${w.per[id].cartoni || ''}</td>`).join('') : `<td class="n">${w.ordini || ''}</td>`}<td class="n"><b>${w.cartoni || ''}</b></td></tr>`).join('')}</tbody>
     </table></div>
-    <h3 class="sez-stat">Prodotti più ordinati (${SETTIMANE} settimane)</h3>
-    ${top.length ? `<ol class="top">${top.map(t => `<li><span>${t.nome}${conForn ? ` <small>${t.forn}</small>` : ''}</span><b>${t.t}</b></li>`).join('')}</ol>` : '<p class="nota">Ancora nessun dato.</p>'}`;
+    <h3 class="sez-stat">Prodotti più ordinati</h3>
+    <ol class="top">${top.map(t => `<li><span>${t.nome}${conForn ? ` <small>${t.forn}</small>` : ''}</span><b>${t.t}</b></li>`).join('')}</ol>
+    <h3 class="sez-stat">Ordini del periodo <small>${elenco.length}</small></h3>
+    <div class="elenco-periodo">${elenco.slice(0, MAX_ORDINI_PERIODO).map(x => rigaStorico(fornitore(x.fid), x.d, conForn)).join('')}
+      ${elenco.length > MAX_ORDINI_PERIODO ? `<p class="nota-stat" style="padding:8px 16px">Mostrati i ${MAX_ORDINI_PERIODO} più recenti: restringi il periodo per vedere gli altri.</p>` : ''}</div>`;
 }
 function disegnaStorico() {
-  const el = document.getElementById('vistaStorico'); const v = storicoVista;
-  const f = v.fid && FORNITORI.some(x => x.id === v.fid) ? fornitore(v.fid) : null;
-  if (v.tipo !== 'lista' && v.fid && !f) storicoVista = { tipo: 'lista', fid: null };
-  const t = storicoVista;
+  const el = document.getElementById('vistaStorico');
+  if (storicoVista.fid && !FORNITORI.some(x => x.id === storicoVista.fid)) storicoVista = { tipo: 'lista', fid: null };
+  const t = storicoVista; const f = t.fid ? fornitore(t.fid) : null;
+  const vai = v => { storicoVista = v; disegnaStorico(); window.scrollTo(0, 0); };
+  const pannello = h => { el.innerHTML = `<div class="pannello-storico">${h}</div>`; };
   if (t.tipo === 'lista') {
     const schede = FORNITORI.map(f => { const o = ordiniDi(f.id); return `<section class="scheda-storico">
       <div class="storico-testa"><button class="nome-forn" data-vf="${f.id}">${f.nome} <span aria-hidden="true">›</span></button><span>${o.length} ${o.length === 1 ? 'ordine' : 'ordini'}</span></div>
       ${o.length ? o.slice(0, ULTIMI).map(d => rigaStorico(f, d)).join('') + (o.length > ULTIMI ? `<button class="vedi-tutti" data-vf="${f.id}">Vedi tutti i ${o.length} ordini</button>` : '')
         : '<p class="nota" style="margin:8px 16px 16px">Nessun ordine ancora.</p>'}</section>`; }).join('');
-    el.innerHTML = `<div class="testa-storico"><h2>Ordini per fornitore</h2><button class="btn" id="btnStat">${ic('grafico')} Statistiche</button></div>
-      <p class="nota" style="margin:0 0 16px">Gli ultimi ${ULTIMI} ordini di ogni fornitore. Tocca il nome per vedere tutto lo storico.</p>
-      <div class="griglia-storico">${schede}</div>`;
-    document.getElementById('btnStat').onclick = () => { storicoVista = { tipo: 'stat', fid: null }; disegnaStorico(); window.scrollTo(0, 0); };
+    pannello(`<div class="testa-storico"><div><h2>Ordini per fornitore</h2><p class="sotto-storico">Gli ultimi ${ULTIMI} ordini di ogni fornitore. Tocca il nome per vedere tutto lo storico.</p></div><button class="btn" id="btnStat">${ic('grafico')} Statistiche</button></div>
+      <div class="griglia-storico">${schede}</div>`);
+    document.getElementById('btnStat').onclick = () => vai({ tipo: 'stat', fid: null });
   } else if (t.tipo === 'forn') {
     const o = ordiniDi(f.id); const mesi = [];
     for (const d of o) { const m = daIso(d).toLocaleDateString('it-IT', { month: 'long', year: 'numeric' }); (mesi.length && mesi[mesi.length - 1].m === m ? mesi[mesi.length - 1] : mesi[mesi.push({ m, d: [] }) - 1]).d.push(d); }
-    el.innerHTML = `<div class="testa-storico"><div><button class="indietro" id="btnIndietro">‹ Tutti i fornitori</button><h2>${f.nome}</h2></div><button class="btn" id="btnStat">${ic('grafico')} Statistiche</button></div>
-      <p class="nota" style="margin:0 0 16px">${o.length} ${o.length === 1 ? 'ordine' : 'ordini'} in tutto, dal più recente.</p>
-      ${mesi.length ? mesi.map(m => `<section class="scheda-storico lista-piena"><div class="storico-testa"><h3 style="text-transform:capitalize">${m.m}</h3><span>${m.d.length} ${m.d.length === 1 ? 'ordine' : 'ordini'}</span></div>${m.d.map(d => rigaStorico(f, d)).join('')}</section>`).join('') : '<p class="nota">Nessun ordine ancora.</p>'}`;
-    document.getElementById('btnIndietro').onclick = () => { storicoVista = { tipo: 'lista', fid: null }; disegnaStorico(); window.scrollTo(0, 0); };
-    document.getElementById('btnStat').onclick = () => { storicoVista = { tipo: 'stat', fid: f.id }; disegnaStorico(); window.scrollTo(0, 0); };
+    pannello(`<div class="testa-storico"><div><button class="indietro" id="btnIndietro">‹ Tutti i fornitori</button><h2>${f.nome}</h2><p class="sotto-storico">${o.length} ${o.length === 1 ? 'ordine' : 'ordini'} in tutto, dal più recente.</p></div><button class="btn" id="btnStat">${ic('grafico')} Statistiche</button></div>
+      <div class="colonna-storico">${mesi.length ? mesi.map(m => `<section class="scheda-storico"><div class="storico-testa"><h3 style="text-transform:capitalize">${m.m}</h3><span>${m.d.length} ${m.d.length === 1 ? 'ordine' : 'ordini'}</span></div>${m.d.map(d => rigaStorico(f, d)).join('')}</section>`).join('') : '<p class="nota">Nessun ordine ancora.</p>'}</div>`);
+    document.getElementById('btnIndietro').onclick = () => vai({ tipo: 'lista', fid: null });
+    document.getElementById('btnStat').onclick = () => vai({ tipo: 'stat', fid: f.id });
   } else {
-    const generale = !f;
-    el.innerHTML = `<div class="testa-storico"><div><button class="indietro" id="btnIndietro">‹ ${generale ? 'Tutti i fornitori' : f.nome}</button><h2>Statistiche${generale ? ' di tutti i fornitori' : `: ${f.nome}`}</h2></div></div>
-      <div class="stat-corpo">${bloccoStat(generale ? FORNITORI.filter(x => x.prodotti.length).map(x => x.id) : [f.id], generale)}</div>`;
-    document.getElementById('btnIndietro').onclick = () => { storicoVista = generale ? { tipo: 'lista', fid: null } : { tipo: 'forn', fid: f.id }; disegnaStorico(); window.scrollTo(0, 0); };
+    const generale = !f; const fids = generale ? FORNITORI.filter(x => x.prodotti.length).map(x => x.id) : [f.id];
+    pannello(`<div class="testa-storico"><div><button class="indietro" id="btnIndietro">‹ ${generale ? 'Tutti i fornitori' : f.nome}</button><h2>Statistiche${generale ? ' di tutti i fornitori' : `: ${f.nome}`}</h2></div></div>
+      ${barraPeriodo()}<div class="stat-corpo">${bloccoStat(fids, generale)}</div>`);
+    document.getElementById('btnIndietro').onclick = () => vai(generale ? { tipo: 'lista', fid: null } : { tipo: 'forn', fid: f.id });
+    const rifai = () => { const y = scrollY; disegnaStorico(); scrollTo(0, y); };
+    el.querySelectorAll('[data-per]').forEach(b => b.onclick = () => { statRange = { preset: b.dataset.per, ...periodo(b.dataset.per) }; rifai(); });
+    // se la data scelta supera l'altra, l'altra la segue (con le due uguali si guarda un giorno solo)
+    const cambiaDate = quale => () => {
+      let da = document.getElementById('statDa').value, a = document.getElementById('statA').value; if (!da || !a) return;
+      if (da > a) { if (quale === 'da') a = da; else da = a; }
+      statRange = { preset: null, da, a }; rifai();
+    };
+    document.getElementById('statDa').onchange = cambiaDate('da'); document.getElementById('statA').onchange = cambiaDate('a');
   }
   el.querySelectorAll('[data-vf]').forEach(b => b.onclick = () => { storicoVista = { tipo: 'forn', fid: b.dataset.vf }; disegnaStorico(); window.scrollTo(0, 0); });
   el.querySelectorAll('.riga-storico').forEach(b => b.onclick = () => { selForn = b.dataset.f; selData = b.dataset.d; mostraMobile('foglio'); });
+  cascata();
 }
 
 // ---- navigazione ----

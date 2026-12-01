@@ -198,6 +198,19 @@
   .giorno .punti { display: flex; gap: 4px; height: 6px; }
   .giorno .punti i { width: 5px; height: 5px; border-radius: 50%; background: var(--ambra); }
   .giorno .punti i.ok { background: var(--verde-2); }
+  .giorno .punti i.av { background: #d6453d; }
+  .giorno.festa:not(.sel) { color: #c0392b; }
+  .festa-riga { font-weight: 600; color: #c0392b; margin: 0 0 8px; }
+  .prod-edit { display: grid; gap: 8px; margin: 0 0 8px; }
+  .pe-riga { display: grid; grid-template-columns: 1fr 72px 88px auto; gap: 8px; align-items: center; }
+  .pe-riga input { min-width: 0; }
+  @media (max-width: 560px) { .pe-riga { grid-template-columns: 1fr 1fr auto; } .pe-riga input:first-child { grid-column: 1 / -1; } }
+  .avviso-consegna { margin-top: 8px; padding: 8px 16px; border-radius: 12px; background: #fff4d6; color: #6b4600; font-size: 13px; }
+  .btn-rotella { padding: 8px; min-width: 40px; }
+  .btn-rotella .ic { width: 20px; height: 20px; }
+  .evento.avviso-festa { background: #fff4d6; }
+  .sp-lista { list-style: none; margin: 0 0 8px; padding: 0; display: grid; gap: 8px; }
+  .sp-lista li { display: flex; gap: 8px; align-items: center; justify-content: space-between; }
   .giorno.sel .punti i { background: #fff; }
   .eventi { padding: 4px 16px; display: grid; gap: 8px; }
   .evento {
@@ -210,6 +223,9 @@
   .st-vuoto { color: var(--muto); } .st-pronto { color: var(--ambra); }
   .st-prog { color: var(--blu); } .st-inviato { color: var(--verde-2); }
 
+  .griglia tr.anomala td.tot { background: #fff4d6; color: #8a5a00; }
+  .griglia tr.anomala td.prod { box-shadow: inset 4px 0 0 #e0a100; }
+  .avviso-an { display: inline-block; width: 16px; height: 16px; line-height: 16px; border-radius: 50%; background: #e0a100; color: #fff; font-size: 12px; font-weight: 700; margin-right: 8px; text-align: center; cursor: help; }
   /* vista camion */
   main.camion { max-width: 720px; margin: 0 auto; padding: 16px 16px 90px; }
   .scelta-camion { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin: 8px 0 16px; }
@@ -698,6 +714,7 @@ const ICONE = {
   su: '<path d="M12 16V5M7.5 9.5 12 5l4.5 4.5M5 19h14"/>',
   foto: '<path d="M4 8h3l1.5-2.5h7L17 8h3v11H4z"/><circle cx="12" cy="13.5" r="3.5"/>',
   punti: '<path d="M12 5h.01M12 12h.01M12 19h.01"/>',
+  rotella: '<circle cx="12" cy="12" r="3"/><path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3M5.3 5.3l2.1 2.1M16.6 16.6l2.1 2.1M18.7 5.3l-2.1 2.1M7.4 16.6l-2.1 2.1"/>',
 };
 const ic = n => `<svg class="ic" viewBox="0 0 24 24" aria-hidden="true">${ICONE[n]}</svg>`;
 document.querySelectorAll('[data-ic]').forEach(e => { e.innerHTML = ic(e.dataset.ic); });
@@ -793,6 +810,7 @@ S.modifiche ??= {}; S.eliminati ??= [];
 for (const [fid, m] of Object.entries(S.modifiche)) { const f = FORNITORI.find(x => x.id === fid); if (f) Object.assign(f, m); }
 for (const fid of S.eliminati) { const i = FORNITORI.findIndex(x => x.id === fid); if (i >= 0) FORNITORI.splice(i, 1); }// prodotti aggiunti a mano ai fornitori di prova (quelli dei fornitori aggiunti stanno gia' in S.extra)
 S.prodAggiunti ??= {};
+S.spostamenti ??= {}; // per fornitore: ordine che cadrebbe in un giorno di festa -> nuovo giorno e ora indicati dal fornitore
 for (const [fid, lista] of Object.entries(S.prodAggiunti)) FORNITORI.find(f => f.id === fid)?.prodotti.push(...lista);
 const salva = () => localStorage.setItem(CHIAVE, JSON.stringify(S));
 
@@ -857,7 +875,20 @@ if (!S.seme) {
 
 // ---- calcoli ----
 function riga(data, fid, r) { return S.ordini[data]?.[fid]?.[r] || { c: [0, 0, 0, 0], agg: 0 }; }
-function totRiga(o) { return o.c.reduce((a, b) => a + (+b || 0), 0) + (+o.agg || 0); }
+// il magazzino (revisione negativa, es. -2) si scala dai camion; il totale non scende mai sotto zero
+const sommaRiga = o => o.c.reduce((a, b) => a + (+b || 0), 0) + (+o.agg || 0);
+function totRiga(o) { return Math.max(0, sommaRiga(o)); }
+// dati anomali: confronto col solito di quel prodotto negli ordini vecchi dello stesso fornitore (servono almeno 2 ordini)
+function anomalia(fid, r, o) {
+  const t = totRiga(o);
+  if (sommaRiga(o) < 0) return `Revisione più grande dell'ordine: il totale resta 0`;
+  const storico = Object.keys(S.ordini).filter(d => d < selData && S.ordini[d][fid]?.[r]).map(d => totRiga(S.ordini[d][fid][r])).filter(q => q > 0);
+  if (storico.length < 2) return '';
+  const m = storico.reduce((a, b) => a + b, 0) / storico.length; const solito = Math.round(m);
+  if (t >= 2 * m && t - m >= 4) return `Di solito ${solito}: questa volta ${t}, controlla`;
+  if (t > 0 && m >= 6 && t <= m / 3) return `Di solito ${solito}: questa volta solo ${t}, controlla`;
+  return '';
+}
 function totFornitore(data, fid) {
   const f = fornitore(fid); let tot = 0;
   f.prodotti.forEach((_, r) => tot += totRiga(riga(data, fid, r)));
@@ -871,6 +902,25 @@ function statoOrdine(data, fid) {
 }
 const NOMI_STATO = { vuoto: 'da compilare', pronto: 'da inviare', prog: 'programmato', inviato: 'inviato' };
 
+// giorni di festa riconosciuti in automatico (feste nazionali + Pasqua e Pasquetta, calcolate per ogni anno)
+const FESTE_FISSE = { '01-01': 'Capodanno', '01-06': 'Epifania', '04-25': 'Liberazione', '05-01': 'Festa del lavoro', '06-02': 'Festa della Repubblica',
+  '08-15': 'Ferragosto', '11-01': 'Ognissanti', '12-08': 'Immacolata', '12-25': 'Natale', '12-26': 'Santo Stefano' };
+const feste = {};
+function festeDellAnno(a) {
+  if (feste[a]) return feste[a];
+  const m = {};
+  for (const [md, nome] of Object.entries(FESTE_FISSE)) m[`${a}-${md}`] = nome;
+  // Pasqua (algoritmo di Gauss/Meeus per il calendario gregoriano)
+  const A = a % 19, B = Math.floor(a / 100), C = a % 100, D = Math.floor(B / 4), E = B % 4, F = Math.floor((B + 8) / 25), G = Math.floor((B - F + 1) / 3);
+  const H = (19 * A + B - D - G + 15) % 30, I = Math.floor(C / 4), K = C % 4, L = (32 + 2 * E + 2 * I - H - K) % 7, M = Math.floor((A + 11 * H + 22 * L) / 451);
+  const mese = Math.floor((H + L - 7 * M + 114) / 31), giorno = ((H + L - 7 * M + 114) % 31) + 1;
+  const pasqua = new Date(a, mese - 1, giorno), pasquetta = new Date(a, mese - 1, giorno + 1);
+  m[iso(pasqua)] = 'Pasqua'; m[iso(pasquetta)] = 'Pasquetta';
+  return (feste[a] = m);
+}
+const nomeFesta = data => festeDellAnno(+data.slice(0, 4))[data] || '';
+const spostamentiDi = fid => S.spostamenti[fid] || [];
+
 // invii del giorno: quelli ricorrenti del fornitore + quelli fatti a mano
 function eventiGiorno(data) {
   const gs = (daIso(data).getDay() + 6) % 7; // lun = 0
@@ -879,9 +929,19 @@ function eventiGiorno(data) {
     const ricorrente = f.giorni.includes(gs + 1);
     const inv = S.invii[`${data}|${f.id}`];
     const spostato = inv?.giorno && inv.giorno !== data; // invio programmato per un altro giorno
+    const sp = spostamentiDi(f.id).find(x => x.da === data); // ordine spostato per una festa, giorno e ora li ha dati il fornitore
+    if (sp) continue; // quel giorno l'ordine non parte: e' stato spostato (compare nel giorno nuovo)
+    if (ricorrente && nomeFesta(data) && !spostato) { // festa senza data del fornitore: serve il suo avviso
+      lista.push({ f, ora: f.ora, stato: statoOrdine(data, f.id), ordine: data, festa: nomeFesta(data) });
+      continue;
+    }
     if (!spostato && (ricorrente || inv || totFornitore(data, f.id) > 0)) {
       lista.push({ f, ora: inv?.ora || f.ora, stato: statoOrdine(data, f.id), ordine: data });
     }
+  }
+  // ordini spostati da una festa che arrivano proprio in questo giorno, entro l'ora scritta dal fornitore
+  for (const f of FORNITORI) for (const sp of spostamentiDi(f.id)) {
+    if (sp.a === data && sp.da !== data) lista.push({ f, ora: sp.ora, stato: statoOrdine(sp.da, f.id), ordine: sp.da, spostatoDa: sp.da, consegna: sp.consegna });
   }
   // ordini di altri giorni con l'invio programmato proprio per questo giorno
   for (const [k, inv] of Object.entries(S.invii)) {
@@ -938,22 +998,23 @@ function disegnaFoglio() {
   const f = fornitore(selForn);
   const st = statoOrdine(selData, f.id);
   const inv = S.invii[`${selData}|${f.id}`];
+  const spFoglio = spostamentiDi(f.id).find(x => x.da === selData);
   const dataLeggibile = daIso(selData).toLocaleDateString('it-IT', { weekday: 'long', day: 'numeric', month: 'long' });
   let corpo;
   if (!f.prodotti.length) {
     corpo = `<div class="vuoto-catalogo">Catalogo di ${f.nome} non ancora caricato.<br>Serve il foglio prodotti o l'accesso al portale.
-      <div style="margin-top:14px"><button class="btn" id="btnNuovoProd">${ic('piu')} Aggiungi un prodotto a mano</button></div></div>`;
+      <div style="margin-top:14px"><button class="btn" id="btnImp2">${ic('rotella')} Aggiungi i prodotti dalle impostazioni</button></div></div>`;
   } else {
     const mCod = f.col?.cod !== false, mGrassi = f.col?.grassi !== false;
     const righe = f.prodotti.map((p, r) => {
-      const o = riga(selData, f.id, r); const t = totRiga(o);
-      return `<tr class="${t ? 'ha-qta' : ''}" data-r="${r}">
+      const o = riga(selData, f.id, r); const t = totRiga(o); const an = anomalia(f.id, r, o);
+      return `<tr class="${t ? 'ha-qta' : ''}${an ? ' anomala' : ''}" data-r="${r}">
         ${mCod ? `<td class="testo cod col-cod">${p[0]}</td>` : ''}
         <td class="testo prod">${p[1]}</td>
         ${mGrassi ? `<td class="testo cod col-cod">${p[2]}</td>` : ''}
         ${CAMION.map((c, i) => `<td class="num camion"><input inputmode="numeric" data-r="${r}" data-c="${i}" value="${o.c[i] || ''}" aria-label="${p[1]} camion ${c}"></td>`).join('')}
-        <td class="num camion"><input inputmode="numeric" data-r="${r}" data-c="agg" value="${o.agg || ''}" aria-label="${p[1]} aggiunta"></td>
-        <td class="num tot">${t || ''}</td>
+        <td class="num camion"><input data-r="${r}" data-c="agg" value="${o.agg || ''}" aria-label="${p[1]} revisione"></td>
+        <td class="num tot" title="${an}">${an ? '<span class="avviso-an">!</span>' : ''}${t || ''}</td>
       </tr>`;
     }).join('');
     const totCamion = CAMION.map((_, i) => f.prodotti.reduce((a, __, r) => a + (+riga(selData, f.id, r).c[i] || 0), 0));
@@ -962,11 +1023,9 @@ function disegnaFoglio() {
       <thead><tr>
         ${mCod ? '<th class="col-cod">Cod.</th>' : ''}<th>Prodotto</th>${mGrassi ? '<th class="col-cod">Cod. Grassi</th>' : ''}
         ${CAMION.map(c => `<th class="num th-c${c}">${ic('camion')} ${c}</th>`).join('')}
-        <th class="num" title="Aggiunte fuori dai camion">+</th><th class="num">Tot</th>
+        <th class="num" title="Revisione: aggiunte a mano (3) o meno quello che il magazzino ha già (-2)">Revisione</th><th class="num">Tot</th>
       </tr></thead>
       <tbody>${righe}
-        <tr class="riga-nuova"><td colspan="${3 + CAMION.length + (mCod ? 1 : 0) + (mGrassi ? 1 : 0)}">
-          <button class="btn-aggiungi" id="btnNuovoProd">${ic('piu')} Aggiungi prodotto</button></td></tr>
       </tbody>
       <tfoot><tr>
         ${mCod ? '<td class="col-cod"></td>' : ''}<td>Totale cartoni</td>${mGrassi ? '<td class="col-cod"></td>' : ''}
@@ -985,10 +1044,12 @@ function disegnaFoglio() {
         <h2>${f.nome}</h2>
         <div class="sotto">${MODI[f.modo].icona} ${MODI[f.modo].nome}
           <span class="pill-st st-${st}">${testoStato}</span></div>
+        ${spFoglio ? `<div class="avviso-consegna"><b>Ordine anticipato per la festa:</b> si fa ${daIso(spFoglio.a).toLocaleDateString('it-IT', { weekday: 'long', day: 'numeric', month: 'long' })} entro le ${spFoglio.ora}${spFoglio.consegna ? `. Consegna ${daIso(spFoglio.consegna).toLocaleDateString('it-IT', { weekday: 'long', day: 'numeric', month: 'long' })}: i cartoni devono bastare fino a quel giorno.` : '.'}</div>` : ''}
       </div>
       <div class="azioni">
         <button class="btn lieve" id="btnCopia">Copia ordine precedente</button>
         <button class="btn primario" id="btnInvio" ${f.prodotti.length ? '' : 'disabled'}>Prepara invio</button>
+        <button class="btn lieve btn-rotella" id="btnImp" aria-label="Impostazioni del foglio di ${esc(f.nome.replace(/&amp;/g, '&'))}" title="Impostazioni del foglio: prodotti, nomi, codici">${ic('rotella')}</button>
       </div>
     </div>
     ${corpo}`;
@@ -996,17 +1057,19 @@ function disegnaFoglio() {
   document.getElementById('btnInvio').onclick = () => apriInvio();
   if (cambiati.has(f.id)) anima(document.querySelector('#colFoglio .testa-foglio .pill-st'), 'anim-pop');
   document.getElementById('btnCopia').onclick = copiaPrecedente;
-  document.getElementById('btnNuovoProd').onclick = apriNuovoProdotto;
+  document.getElementById('btnImp').onclick = () => apriImpostazioniFornitore(f.id);
+  document.getElementById('btnImp2')?.addEventListener('click', () => apriImpostazioniFornitore(f.id));
   document.querySelectorAll('#colFoglio input').forEach(inp => {
     inp.oninput = () => {
-      const r = +inp.dataset.r; const v = parseInt(inp.value.replace(/\D/g, ''), 10) || 0;
+      const r = +inp.dataset.r; const v = parseInt(inp.value.replace(/[^\d-]/g, ''), 10) || 0;
       const o = structuredClone(riga(selData, selForn, r));
       if (inp.dataset.c === 'agg') o.agg = v; else o.c[+inp.dataset.c] = v;
       ((S.ordini[selData] ??= {})[selForn] ??= {})[r] = o;
       salva();
       // aggiorna solo totali e stati senza ridisegnare la griglia (resta il cursore)
-      const tr = inp.closest('tr'); const t = totRiga(o);
-      tr.querySelector('.tot').textContent = t || ''; tr.classList.toggle('ha-qta', !!t);
+      const tr = inp.closest('tr'); const t = totRiga(o); const an = anomalia(selForn, r, o);
+      tr.querySelector('.tot').innerHTML = (an ? '<span class="avviso-an">!</span>' : '') + (t || ''); tr.querySelector('.tot').title = an;
+      tr.classList.toggle('ha-qta', !!t); tr.classList.toggle('anomala', !!an);
       anima(tr.querySelector('.tot'), 'anim-lampo');
       aggiornaPiede(); disegnaFornitori(); disegnaCalendario();
     };
@@ -1016,41 +1079,6 @@ function disegnaFoglio() {
 }
 
 // ---- nuovo prodotto a mano: finestra al centro (sul telefono la colonna del codice e' nascosta) ----
-function apriNuovoProdotto() {
-  const f = fornitore(selForn); const dlg = document.getElementById('dlgProdotto');
-  dlg.innerHTML = `
-    <form method="dialog" id="fProd">
-      <div class="dlg-testa"><h3>Nuovo prodotto</h3><div class="nota" style="margin:0">Compare in fondo alla lista di ${f.nome}.</div></div>
-      <div class="dlg-corpo">
-        <label class="campo"><span>Nome del prodotto</span>
-          <input id="pNome" autocomplete="off" placeholder="es. Mozzarella fior di latte 250 g"></label>
-        <label class="campo"><span>Codice del fornitore</span>
-          <input id="pCod" autocomplete="off" autocapitalize="characters" placeholder="es. 00117"></label>
-        <label class="campo"><span>Codice Grassi <em>(facoltativo)</em></span>
-          <input id="pGrassi" autocomplete="off" autocapitalize="characters"></label>
-      </div>
-      <div class="dlg-piede"><div class="dlg-azioni">
-        <button type="button" class="btn" id="pAnnulla">Annulla</button>
-        <button class="btn primario" id="pSalva" disabled>Salva prodotto</button>
-      </div></div>
-    </form>`;
-  const q = s => dlg.querySelector(s);
-  const pronto = () => q('#pNome').value.trim() && q('#pCod').value.trim();
-  q('#pNome').oninput = q('#pCod').oninput = () => { q('#pSalva').disabled = !pronto(); };
-  q('#pAnnulla').onclick = () => dlg.close();
-  q('#fProd').onsubmit = e => {
-    e.preventDefault(); if (!pronto()) return;
-    const p = [q('#pCod').value, q('#pNome').value, q('#pGrassi').value].map(v => esc(v.trim()));
-    f.prodotti.push(p);
-    if (!S.extra.includes(f)) (S.prodAggiunti[f.id] ??= []).push(p);
-    salva(); dlg.close(); disegnaTutto();
-    const tr = document.querySelector(`#colFoglio tr[data-r="${f.prodotti.length - 1}"]`);
-    if (tr) { tr.scrollIntoView({ block: 'center', behavior: 'smooth' }); anima(tr, 'anim'); anima(tr, 'anim-riga'); }
-    toast(`${p[1]} aggiunto in fondo alla lista`);
-  };
-  dlg.showModal(); q('#pNome').focus();
-}
-
 function aggiornaPiede() {
   const f = fornitore(selForn); const celle = document.querySelectorAll('#colFoglio tfoot td.num');
   CAMION.forEach((_, i) => { const t = f.prodotti.reduce((a, __, r) => a + (+riga(selData, f.id, r).c[i] || 0), 0); celle[i].textContent = t || ''; });
@@ -1116,8 +1144,9 @@ function controlliOrdine(f, righe) {
     const t = totRiga(x.o);
     if (t > SOGLIA_CARTONI) out.push({ liv: 'attenzione', testo: `${x.p[1]}: ${t} cartoni, sopra ${SOGLIA_CARTONI}. Controlla che non sia un errore di battitura` });
   });
-  const conAggiunte = righe.filter(x => (+x.o.agg || 0) > 0);
-  if (conAggiunte.length) out.push({ liv: 'attenzione', testo: `${conAggiunte.length} prodotti con aggiunte fuori dai camion (colonna +): controlla che siano voluti` });
+  const conRevisione = righe.filter(x => (+x.o.agg || 0) !== 0);
+  if (conRevisione.length) out.push({ liv: 'attenzione', testo: `${conRevisione.length} prodotti con la colonna Revisione (aggiunte o magazzino già in casa): controlla che siano voluti` });
+  f.prodotti.forEach((p, r) => { const o = riga(selData, f.id, r); const an = anomalia(f.id, r, o); if (an && (totRiga(o) > 0 || sommaRiga(o) < 0)) out.push({ liv: 'attenzione', testo: `${p[1]}: ${an}` }); });
   if (f.modo === 'portale') out.push({ liv: 'info', testo: "Dopo l'inserimento il robot rilegge il carrello del portale. Se il prodotto o la quantità non corrispondono (per esempio un prodotto finito diverso), si ferma, non conferma e ti manda lo screenshot" });
   if (f.modo === 'telefono') out.push({ liv: 'info', testo: "Il programma non sa se il fornitore ha accettato: lo segni tu dopo la telefonata" });
   if (f.modo === 'mail-totali' || f.modo === 'mail-modulo') out.push({ liv: 'info', testo: "Il programma non legge la risposta del fornitore: se non arriva conferma, lo vedi nel calendario" });
@@ -1310,7 +1339,7 @@ function apriNuovoFornitore() {
         <fieldset class="campo"><span>Colonne sul foglio</span>
           <label class="chk"><input type="checkbox" id="nCod" ${N.cod ? 'checked' : ''}> Codice del fornitore</label>
           <label class="chk"><input type="checkbox" id="nGrassi" ${N.grassi ? 'checked' : ''}> Codice Grassi</label>
-          <p class="nota">Le colonne dei camion 1-4, le aggiunte e il totale ci sono sempre.</p></fieldset>
+          <p class="nota">Le colonne dei camion 1-4, la revisione e il totale ci sono sempre.</p></fieldset>
         <label class="campo"><span>Prodotti, uno per riga</span>
           <textarea id="nProd" rows="7" placeholder="codice ; descrizione ; codice Grassi">${esc(N.testo)}</textarea></label>
         <div class="riga-az"><button type="button" class="btn" id="nEsempio">Metti righe d'esempio</button><span class="nota" id="nConta" aria-live="polite"></span></div>
@@ -1418,7 +1447,8 @@ function apriImpostazioniFornitore(fid) {
     giorni: [...f.giorni], ora: f.ora,
     col: { cod: f.col?.cod !== false, grassi: f.col?.grassi !== false },
     rit: { indirizzo: '', m1: '', m2: '', p1: '', p2: '', gio: [], ...f.ritiro, ...(f.ritiro ? { indirizzo: unesc(f.ritiro.indirizzo || ''), gio: [...(f.ritiro.gio || [])] } : {}) },
-    file: { camion: [], invio: [], altro: [] }, testo: '' };
+    file: { camion: [], invio: [], altro: [] }, testo: '',
+    prod: f.prodotti.map((p, i) => ({ i, cod: unesc(p[0]), nome: unesc(p[1]), gr: unesc(p[2] || '') })) };
   const q = s => dlg.querySelector(s);
   const nProd = () => leggiProdotti(G.testo).length;
 
@@ -1437,6 +1467,17 @@ function apriImpostazioniFornitore(fid) {
             <div class="giorni-sc">${GIORNI_NOMI.map((g, i) => `<button type="button" data-g="${i + 1}" aria-pressed="${G.giorni.includes(i + 1)}">${g}</button>`).join('')}</div></div>
           <label class="campo"><span>Ora limite per ordinare</span><input id="gOra" type="time" value="${G.ora}"></label>
 
+          <h4 class="sez">Feste e ritardi del fornitore</h4>
+          <p class="nota" style="margin:0 0 8px">Il calendario riconosce da solo i giorni di festa. Se il fornitore ti scrive di ordinare prima, inserisci qui il giorno in cui ordini di solito, il giorno e l'ora in cui lo fai davvero e la data di consegna: l'ordine si sposta da solo e il foglio ricorda fino a quando deve bastare la merce.</p>
+          <ul class="sp-lista">${spostamentiDi(f.id).slice().sort((a, b) => a.da.localeCompare(b.da)).map(x => `
+            <li><span>${daIso(x.da).toLocaleDateString('it-IT', { weekday: 'short', day: 'numeric', month: 'short' })} → <b>${daIso(x.a).toLocaleDateString('it-IT', { weekday: 'short', day: 'numeric', month: 'short' })}</b> entro le ${x.ora}${x.consegna ? ` · consegna <b>${daIso(x.consegna).toLocaleDateString('it-IT', { weekday: 'short', day: 'numeric', month: 'short' })}</b>` : ''}</span>
+              <button type="button" class="btn lieve" data-sp-del="${x.da}" aria-label="Togli lo spostamento">✕</button></li>`).join('')}</ul>
+          <div class="campo"><span>Il giorno in cui ordini di solito</span><input id="spDa" type="date"></div>
+          <div class="campo"><span>Il fornitore vuole l'ordine il giorno</span><input id="spA" type="date"></div>
+          <div class="campo"><span>Entro le ore</span><input id="spOra" type="time" value="09:00"></div>
+          <div class="campo"><span>Consegna il giorno <em>(quello che scrive il fornitore: l'ordine deve bastare fino a lì)</em></span><input id="spCons" type="date"></div>
+          <div class="riga-az"><button type="button" class="btn" id="spAggiungi">Aggiungi spostamento</button><span class="nota" id="spMsg" aria-live="polite"></span></div>
+
           <h4 class="sez">Dove e quando si ritira</h4>
           <label class="campo"><span>Indirizzo del ritiro</span><input id="gRIndirizzo" value="${esc(G.rit.indirizzo)}" autocomplete="off" placeholder="via, numero, città"></label>
           <div class="campo"><span>Giorni in cui si può ritirare</span>
@@ -1450,10 +1491,20 @@ function apriImpostazioniFornitore(fid) {
           <fieldset class="campo"><span>Colonne sul foglio</span>
             <label class="chk"><input type="checkbox" id="gCod" ${G.col.cod ? 'checked' : ''}> Codice del fornitore</label>
             <label class="chk"><input type="checkbox" id="gGrassi" ${G.col.grassi ? 'checked' : ''}> Codice Grassi</label>
-            <p class="nota">Le colonne dei camion 1-4, le aggiunte e il totale ci sono sempre.</p></fieldset>
+            <p class="nota">Le colonne dei camion 1-4, la revisione e il totale ci sono sempre.</p></fieldset>
 
-          <h4 class="sez">Aggiungi prodotti</h4>
-          <p class="nota" style="margin:0 0 8px">Ora ${f.prodotti.length} ${f.prodotti.length === 1 ? 'prodotto' : 'prodotti'}. Quelli nuovi finiscono in fondo alla lista.</p>
+          <h4 class="sez">Prodotti del foglio</h4>
+          <p class="nota" style="margin:0 0 8px">Cambia nome e codici, togli i prodotti che non servono più o aggiungine uno. Le quantità già scritte restano ai prodotti che tieni.</p>
+          <div class="prod-edit">${G.prod.map((x, n) => `
+            <div class="pe-riga">
+              <input data-pe="nome" data-n="${n}" value="${esc(x.nome)}" placeholder="Nome del prodotto" aria-label="Nome del prodotto ${n + 1}" autocomplete="off">
+              <input data-pe="cod" data-n="${n}" value="${esc(x.cod)}" placeholder="Cod." aria-label="Codice del fornitore, prodotto ${n + 1}" autocomplete="off">
+              <input data-pe="gr" data-n="${n}" value="${esc(x.gr)}" placeholder="Cod. Grassi" aria-label="Codice Grassi, prodotto ${n + 1}" autocomplete="off">
+              <button type="button" class="btn lieve" data-pe-del="${n}" aria-label="Elimina ${esc(x.nome)}">✕</button>
+            </div>`).join('')}</div>
+          <div class="riga-az"><button type="button" class="btn" id="peNuovo">${ic('piu')} Aggiungi un prodotto</button></div>
+
+          <h4 class="sez">Aggiungi prodotti da elenco</h4>
           ${RUOLI_FILE.map(r => `
             <div class="zona">
               <h4>${r.titolo}</h4><p>${r.testo}</p>
@@ -1496,6 +1547,18 @@ function apriImpostazioniFornitore(fid) {
       const g = +b.dataset.rg; G.rit.gio = G.rit.gio.includes(g) ? G.rit.gio.filter(x => x !== g) : [...G.rit.gio, g];
       b.setAttribute('aria-pressed', G.rit.gio.includes(g));
     });
+    dlg.querySelectorAll('[data-pe]').forEach(i => i.oninput = () => { G.prod[+i.dataset.n][i.dataset.pe] = i.value; });
+    dlg.querySelectorAll('[data-pe-del]').forEach(b => b.onclick = () => { G.prod.splice(+b.dataset.peDel, 1); const y = q('.dlg-corpo').scrollTop; disegna(); q('.dlg-corpo').scrollTop = y; });
+    q('#peNuovo').onclick = () => { G.prod.push({ i: null, cod: '', nome: '', gr: '' }); disegna(); const l = dlg.querySelectorAll('[data-pe="nome"]'); l[l.length - 1].scrollIntoView({ block: 'center' }); l[l.length - 1].focus(); };
+    q('#spAggiungi').onclick = () => {
+      const da = q('#spDa').value, a = q('#spA').value, ora = q('#spOra').value;
+      if (!da || !a || !ora) { q('#spMsg').textContent = "Compila le due date e l'ora"; return; }
+      const consegna = q('#spCons').value; const l = (S.spostamenti[f.id] ??= []).filter(x => x.da !== da); l.push({ da, a, ora, consegna }); S.spostamenti[f.id] = l;
+      salva(); disegna(); disegnaCalendario(); toast(`Ordine del ${daIso(da).toLocaleDateString('it-IT')} spostato al ${daIso(a).toLocaleDateString('it-IT')} entro le ${ora}`);
+    };
+    dlg.querySelectorAll('[data-sp-del]').forEach(b => b.onclick = () => {
+      S.spostamenti[f.id] = spostamentiDi(f.id).filter(x => x.da !== b.dataset.spDel); salva(); disegna(); disegnaCalendario();
+    });
     q('#gRIndirizzo').oninput = e => { G.rit.indirizzo = e.target.value; };
     [['m1', '#gM1'], ['m2', '#gM2'], ['p1', '#gP1'], ['p2', '#gP2']].forEach(([k, id]) => q(id).oninput = e => { G.rit[k] = e.target.value; });
     q('#gCod').onchange = e => { G.col.cod = e.target.checked; };
@@ -1525,13 +1588,29 @@ function apriImpostazioniFornitore(fid) {
       indirizzo: esc(G.contatto.trim()) || 'Da inserire',
       col: { ...G.col }, ritiro: { ...G.rit, indirizzo: esc(G.rit.indirizzo.trim()), gio: [...G.rit.gio].sort() } };
     const nuovi = leggiProdotti(G.testo).map(r => r.map(esc));
+    // prodotti: i righe tolte spariscono, le quantita' seguono i prodotti che restano (le righe sono contate per posizione)
+    const tenuti = G.prod.filter(x => x.nome.trim());
+    const lista = tenuti.map(x => [esc(x.cod.trim()), esc(x.nome.trim()), esc(x.gr.trim())]);
+    const cambiata = lista.length !== f.prodotti.length || lista.some((p, n) => tenuti[n].i !== n || p.some((v, k) => v !== (f.prodotti[n][k] || '')));
+    if (cambiata) {
+      for (const d of Object.values(S.ordini)) {
+        const vecchio = d[f.id]; if (!vecchio) continue;
+        const nuovo = {}; tenuti.forEach((x, n) => { if (x.i !== null && vecchio[x.i]) nuovo[n] = vecchio[x.i]; });
+        d[f.id] = nuovo;
+      }
+      f.prodotti.splice(0, f.prodotti.length, ...lista);
+      m.prodotti = lista; delete S.prodAggiunti[f.id];
+    }
     const nomiFile = Object.fromEntries(Object.entries(G.file).map(([k, v]) => [k, [...(f.allegati?.[k] || []), ...v.map(x => esc(x.nome))]]));
     if (Object.values(nomiFile).some(l => l.length)) m.allegati = nomiFile;
+    const prodotti = m.prodotti; delete m.prodotti;
     Object.assign(f, m);
     f.prodotti.push(...nuovi);
     if (!S.extra.includes(f)) {
-      S.modifiche[f.id] = m;
-      if (nuovi.length) (S.prodAggiunti[f.id] ??= []).push(...nuovi);
+      if (prodotti) m.prodotti = prodotti.slice(); // lista completa: al caricamento sostituisce quella di prova
+      S.modifiche[f.id] = { ...(prodotti ? {} : S.modifiche[f.id]), ...m };
+      if (m.prodotti && nuovi.length) m.prodotti.push(...nuovi);
+      else if (nuovi.length) (S.prodAggiunti[f.id] ??= []).push(...nuovi);
     }
     salva(); dlg.close(); disegnaTutto();
     toast(nuovi.length ? `${f.nome}: salvato, ${nuovi.length} ${nuovi.length === 1 ? 'prodotto aggiunto' : 'prodotti aggiunti'} in fondo` : `${f.nome}: impostazioni salvate`);
@@ -1560,7 +1639,7 @@ function apriImpostazioniFornitore(fid) {
     FORNITORI.splice(FORNITORI.indexOf(f), 1);
     S.extra = S.extra.filter(x => x !== f);
     if (!S.eliminati.includes(f.id)) S.eliminati.push(f.id);
-    delete S.modifiche[f.id]; delete S.prodAggiunti[f.id];
+    delete S.spostamenti[f.id]; delete S.modifiche[f.id]; delete S.prodAggiunti[f.id];
     for (const d of Object.values(S.ordini)) delete d[f.id];
     for (const k of Object.keys(S.invii)) if (k.split('|')[1] === f.id) delete S.invii[k];
     if (selForn === f.id) selForn = FORNITORI[0].id;
@@ -1583,8 +1662,8 @@ function disegnaCalendario() {
     const d = new Date(inizio); d.setDate(inizio.getDate() + i); const k = iso(d);
     if (i >= 35 && d.getMonth() !== mese) break;
     const ev = eventiGiorno(k);
-    const punti = ev.slice(0, 4).map(e => `<i class="${e.stato === 'inviato' ? 'ok' : ''}"></i>`).join('');
-    html += `<button class="giorno ${d.getMonth() !== mese ? 'fuori' : ''} ${k === oggi ? 'oggi' : ''} ${k === selData ? 'sel' : ''}" data-d="${k}">
+    const punti = ev.slice(0, 4).map(e => `<i class="${e.festa ? 'av' : e.stato === 'inviato' ? 'ok' : ''}"></i>`).join('');
+    html += `<button class="giorno ${nomeFesta(k) ? 'festa' : ''} ${d.getMonth() !== mese ? 'fuori' : ''} ${k === oggi ? 'oggi' : ''} ${k === selData ? 'sel' : ''}" data-d="${k}">
       ${d.getDate()}<span class="punti">${punti}</span></button>`;
   }
   const g = document.getElementById('grigliaMese'); g.innerHTML = html;
@@ -1592,13 +1671,21 @@ function disegnaCalendario() {
 
   document.getElementById('titoloGiorno').textContent = daIso(selData).toLocaleDateString('it-IT', { weekday: 'long', day: 'numeric', month: 'long' });
   const ev = eventiGiorno(selData);
-  document.getElementById('eventi').innerHTML = ev.length ? ev.map(e => `
+  const fest = nomeFesta(selData);
+  const dataBreve = k => daIso(k).toLocaleDateString('it-IT', { weekday: 'short', day: 'numeric', month: 'short' });
+  document.getElementById('eventi').innerHTML = (fest ? `<div class="festa-riga">Festa: ${fest}</div>` : '') + (ev.length ? ev.map(e => e.festa ? `
+    <button class="evento avviso-festa" data-imp="${e.f.id}">
+      <span class="ora">${e.ora}</span>
+      <span><b>${e.f.nome}</b><div class="det">Di solito ordini oggi, ma è festa (${e.festa}). Inserisci il giorno e l'ora che ti ha scritto il fornitore.</div></span>
+      <span class="st st-prog">da spostare</span>
+    </button>` : `
     <button class="evento" data-f="${e.f.id}" data-o="${e.ordine}">
       <span class="ora">${e.ora}</span>
-      <span><b>${e.f.nome}</b><div class="det">${MODI[e.f.modo].icona} ${MODI[e.f.modo].nome}</div></span>
+      <span><b>${e.f.nome}</b><div class="det">${MODI[e.f.modo].icona} ${MODI[e.f.modo].nome}${e.spostatoDa ? ` · anticipato per la festa${e.consegna ? `, consegna ${dataBreve(e.consegna)}` : ''}` : ''}</div></span>
       <span class="st st-${e.stato}">${NOMI_STATO[e.stato]}</span>
-    </button>`).join('') : '<div class="det" style="color:var(--muto);padding:4px 2px">Nessun ordine previsto in questo giorno.</div>';
-  document.querySelectorAll('#eventi .evento').forEach(b => b.onclick = () => { selForn = b.dataset.f; selData = b.dataset.o; disegnaTutto(); mostraMobile('foglio'); });
+    </button>`).join('') : '<div class="det" style="color:var(--muto);padding:4px 2px">Nessun ordine previsto in questo giorno.</div>');
+  document.querySelectorAll('#eventi .avviso-festa').forEach(b => b.onclick = () => apriImpostazioniFornitore(b.dataset.imp));
+  document.querySelectorAll('#eventi .evento:not(.avviso-festa)').forEach(b => b.onclick = () => { selForn = b.dataset.f; selData = b.dataset.o; disegnaTutto(); mostraMobile('foglio'); });
   cambiati.forEach(id => document.querySelectorAll(`#eventi .evento[data-f="${id}"] .st`).forEach(el => anima(el, 'anim-pop')));
   if (giornoVisto !== null && giornoVisto !== selData) anima(g.querySelector('.giorno.sel'), 'anim-pop');
   giornoVisto = selData;

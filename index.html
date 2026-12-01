@@ -275,6 +275,39 @@
   .riga-storico .data { font-weight: 600; text-transform: capitalize; }
   .riga-storico .det { grid-column: 1; font-size: 12.5px; color: var(--muto); }
   .riga-storico .st { grid-column: 2; grid-row: 1 / 3; align-self: center; font-size: 12px; font-weight: 600; }
+  .testa-storico { display: flex; align-items: flex-end; justify-content: space-between; gap: 16px; margin-bottom: 8px; }
+  .testa-storico h2 { margin: 0; }
+  .indietro { border: 0; background: transparent; color: var(--verde-2); font: inherit; font-size: 14px; padding: 8px 0; cursor: pointer; }
+  .indietro:hover { text-decoration: underline; }
+  .nome-forn { border: 0; background: transparent; padding: 0; font: inherit; font-size: 16px; font-weight: 650; color: var(--testo); cursor: pointer; text-align: left; }
+  .nome-forn span { color: var(--verde-2); margin-left: 4px; }
+  .nome-forn:hover { color: var(--verde-2); }
+  .vedi-tutti { display: block; width: 100%; padding: 16px; border: 0; border-top: 1px solid #f0ece4; background: #faf9f5; font: inherit; font-size: 13px; font-weight: 600; color: var(--verde-2); cursor: pointer; text-align: center; }
+  .vedi-tutti:hover { background: var(--verde-chiaro); }
+  .lista-piena { margin-bottom: 16px; max-width: 640px; }
+  .stat-corpo { max-width: 860px; }
+  .kpi { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; margin: 16px 0 32px; }
+  .kpi div { background: #fff; border: 1px solid var(--bordo); border-radius: 16px; padding: 16px; display: flex; flex-direction: column; gap: 4px; }
+  .kpi b { font-size: 28px; color: var(--verde); font-variant-numeric: tabular-nums; }
+  .kpi span { font-size: 12.5px; color: var(--muto); }
+  @media (max-width: 640px) { .kpi { grid-template-columns: 1fr 1fr; } .testa-storico { flex-direction: column; align-items: flex-start; } }
+  .sez-stat { font-size: 15px; margin: 32px 0 8px; }
+  .barre { display: flex; align-items: flex-end; gap: 8px; height: 196px; padding: 32px 16px 0; background: #fff; border: 1px solid var(--bordo); border-radius: 16px; }
+  .barra { flex: 1; height: 100%; display: flex; flex-direction: column; justify-content: flex-end; align-items: center; gap: 4px; min-width: 0; }
+  .barra .asta { position: relative; flex: 1; width: 100%; }
+  .barra i { position: absolute; bottom: 0; left: 50%; transform: translateX(-50%); display: block; width: 100%; max-width: 48px; min-height: 2px; border-radius: 8px 8px 0 0; background: var(--verde-2); }
+  .barra .val { position: absolute; left: 0; right: 0; text-align: center; font-size: 12px; font-weight: 600; font-variant-numeric: tabular-nums; }
+  .barra .et { font-size: 11px; color: var(--muto); padding: 4px 0 8px; }
+  .tab-stat { background: #fff; border: 1px solid var(--bordo); border-radius: 16px; overflow-x: auto; }
+  .tab-stat table { width: 100%; border-collapse: collapse; font-size: 14px; }
+  .tab-stat th, .tab-stat td { padding: 8px 16px; border-bottom: 1px solid #f0ece4; text-align: left; white-space: nowrap; }
+  .tab-stat tr:last-child td { border-bottom: 0; }
+  .tab-stat th { background: #f6f3ec; font-size: 12px; text-transform: uppercase; letter-spacing: .4px; color: var(--muto); }
+  .tab-stat .n { text-align: right; font-variant-numeric: tabular-nums; }
+  .top { list-style: none; margin: 0; padding: 0; background: #fff; border: 1px solid var(--bordo); border-radius: 16px; }
+  .top li { display: flex; justify-content: space-between; gap: 16px; padding: 8px 16px; border-bottom: 1px solid #f0ece4; }
+  .top li:last-child { border-bottom: 0; }
+  .top small { color: var(--muto); margin-left: 4px; }
   .btn-rotella { padding: 8px; min-width: 40px; }
   .btn-rotella .ic { width: 20px; height: 20px; }
   .evento.avviso-festa { background: #fff4d6; }
@@ -794,6 +827,7 @@ const ICONE = {
   su: '<path d="M12 16V5M7.5 9.5 12 5l4.5 4.5M5 19h14"/>',
   foto: '<path d="M4 8h3l1.5-2.5h7L17 8h3v11H4z"/><circle cx="12" cy="13.5" r="3.5"/>',
   punti: '<path d="M12 5h.01M12 12h.01M12 19h.01"/>',
+  grafico: '<path d="M4 20V9M10 20V4M16 20v-8M22 20H2"/>',
   stampa: '<path d="M7 8V3h10v5"/><rect x="3" y="8" width="18" height="9" rx="2"/><path d="M7 14h10v7H7z"/>',
   rotella: '<path d="M19.38 10.19 L21.89 10.51 L21.89 13.49 L19.38 13.81 L18.50 15.94 L20.05 17.93 L17.93 20.05 L15.94 18.50 L13.81 19.38 L13.49 21.89 L10.51 21.89 L10.19 19.38 L8.06 18.50 L6.07 20.05 L3.95 17.93 L5.50 15.94 L4.62 13.81 L2.11 13.49 L2.11 10.51 L4.62 10.19 L5.50 8.06 L3.95 6.07 L6.07 3.95 L8.06 5.50 L10.19 4.62 L10.51 2.11 L13.49 2.11 L13.81 4.62 L15.94 5.50 L17.93 3.95 L20.05 6.07 L18.50 8.06Z"/><circle cx="12" cy="12" r="3.2"/>',
 };
@@ -952,6 +986,23 @@ if (!S.seme) {
   }
   S.invii[`${oggi}|favilla`] = { stato: 'inviato', ora: '08:30' };
   S.seme = true; salva();
+}
+
+// storico di prova: 8 settimane di ordini inventati per i fornitori che ordinano a giorni fissi, una volta sola (serve a vedere Ordini e Statistiche)
+if (!S.seme2) {
+  let x = 12345; const casuale = () => (x = (x * 1103515245 + 12345) % 2147483648) / 2147483648;
+  for (let g = 1; g <= 56; g++) {
+    const d = new Date(); d.setDate(d.getDate() - g); const k = iso(d); const gs = (d.getDay() + 6) % 7 + 1;
+    for (const f of FORNITORI) {
+      if (!f.giorni.includes(gs) || !f.prodotti.length || S.ordini[k]?.[f.id]) continue;
+      f.prodotti.forEach((_, r) => {
+        if (casuale() < 0.45) ((S.ordini[k] ??= {})[f.id] ??= {})[r] = { c: [0, 1, 2, 3].map(() => casuale() < 0.5 ? Math.ceil(casuale() * 6) : 0), agg: 0 };
+      });
+      if (S.ordini[k]?.[f.id] && !Object.values(S.ordini[k][f.id]).some(o => o.c.some(v => v > 0))) delete S.ordini[k][f.id];
+      if (S.ordini[k]?.[f.id]) S.invii[`${k}|${f.id}`] = { stato: 'inviato', ora: f.ora };
+    }
+  }
+  S.seme2 = true; salva();
 }
 
 // ---- calcoli ----
@@ -1892,25 +1943,97 @@ function disegnaCamion() {
   cascata();
 }
 
-// ---- ordini fatti, fornitore per fornitore ----
+// ---- ordini fatti: elenco per fornitore (ultimi 3), pagina del fornitore con tutto lo storico, statistiche ----
+let storicoVista = { tipo: 'lista', fid: null };
+const ULTIMI = 3, SETTIMANE = 8;
+const giornoLungo = d => daIso(d).toLocaleDateString('it-IT', { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' });
+const lunediDi = d => { const x = daIso(d); x.setDate(x.getDate() - ((x.getDay() + 6) % 7)); return iso(x); };
+const ordiniDi = fid => [...new Set(Object.keys(S.ordini).concat(Object.keys(S.invii).map(k => k.split('|')[0])))]
+  .filter(d => totFornitore(d, fid) > 0 || S.invii[`${d}|${fid}`]).sort().reverse();
+const rigaStorico = (f, d) => {
+  const st = statoOrdine(d, f.id); const n = f.prodotti.filter((_, r) => totRiga(riga(d, f.id, r)) > 0).length;
+  return `<button class="riga-storico" data-f="${f.id}" data-d="${d}">
+    <span class="data">${giornoLungo(d)}</span>
+    <span class="det">${n} ${n === 1 ? 'prodotto' : 'prodotti'} · <b>${totFornitore(d, f.id)}</b> cartoni</span>
+    <span class="st st-${st}">${NOMI_STATO[st]}</span></button>`;
+};
+// statistiche a settimane (da lunedi'): ultime SETTIMANE, la piu' recente in alto. fids = fornitori considerati
+function statSettimane(fids) {
+  const lun0 = lunediDi(oggi); const out = [];
+  for (let w = 0; w < SETTIMANE; w++) {
+    const l = daIso(lun0); l.setDate(l.getDate() - 7 * w); const k0 = iso(l); const per = {};
+    const fine = new Date(l); fine.setDate(fine.getDate() + 6);
+    for (const fid of fids) {
+      let ordini = 0, cartoni = 0;
+      for (let i = 0; i < 7; i++) { const d = new Date(l); d.setDate(d.getDate() + i); const t = totFornitore(iso(d), fid); if (t > 0) { ordini++; cartoni += t; } }
+      per[fid] = { ordini, cartoni };
+    }
+    out.push({ da: k0, a: iso(fine), per, ordini: fids.reduce((a, f) => a + per[f].ordini, 0), cartoni: fids.reduce((a, f) => a + per[f].cartoni, 0) });
+  }
+  return out;
+}
+const etichettaSett = w => `${daIso(w.da).toLocaleDateString('it-IT', { day: 'numeric', month: 'short' })} – ${daIso(w.a).toLocaleDateString('it-IT', { day: 'numeric', month: 'short' })}`;
+function topProdotti(fids, da) {
+  const m = new Map();
+  for (const fid of fids) { const f = fornitore(fid);
+    for (const [d, v] of Object.entries(S.ordini)) { if (d < da || !v[fid]) continue;
+      f.prodotti.forEach((p, r) => { const t = totRiga(riga(d, fid, r)); if (t > 0) m.set(`${fid}|${r}`, { nome: p[1], forn: f.nome, t: (m.get(`${fid}|${r}`)?.t || 0) + t }); }); } }
+  return [...m.values()].sort((a, b) => b.t - a.t).slice(0, 5);
+}
+function bloccoStat(fids, conForn) {
+  const sett = statSettimane(fids); const max = Math.max(1, ...sett.map(w => w.cartoni));
+  const cron = sett.slice().reverse();
+  const tot = sett.reduce((a, w) => a + w.cartoni, 0), nOrd = sett.reduce((a, w) => a + w.ordini, 0);
+  const top = topProdotti(fids, sett[sett.length - 1].da);
+  return `
+    <div class="kpi">
+      <div><b>${tot}</b><span>cartoni in ${SETTIMANE} settimane</span></div>
+      <div><b>${nOrd}</b><span>ordini</span></div>
+      <div><b>${nOrd ? Math.round(tot / nOrd) : 0}</b><span>cartoni per ordine</span></div>
+      <div><b>${Math.round(tot / SETTIMANE)}</b><span>cartoni a settimana</span></div>
+    </div>
+    <h3 class="sez-stat">Cartoni a settimana</h3>
+    <div class="barre" role="img" aria-label="Cartoni per settimana">${cron.map(w => `
+      <div class="barra"><div class="asta"><span class="val" style="bottom:calc(${Math.round(w.cartoni / max * 100)}% + 4px)">${w.cartoni || ''}</span><i style="height:${Math.round(w.cartoni / max * 100)}%"></i></div><span class="et">${daIso(w.da).toLocaleDateString('it-IT', { day: 'numeric', month: 'numeric' })}</span></div>`).join('')}</div>
+    <p class="nota" style="margin:0 0 16px">Ogni barra parte dal lunedì indicato.</p>
+    <h3 class="sez-stat">Settimana per settimana</h3>
+    <div class="tab-stat"><table>
+      <thead><tr><th>Settimana</th>${conForn ? fids.map(id => `<th class="n">${fornitore(id).nome}</th>`).join('') : '<th class="n">Ordini</th>'}<th class="n">${conForn ? 'Totale' : 'Cartoni'}</th></tr></thead>
+      <tbody>${sett.map(w => `<tr><td>${etichettaSett(w)}</td>${conForn ? fids.map(id => `<td class="n">${w.per[id].cartoni || ''}</td>`).join('') : `<td class="n">${w.ordini || ''}</td>`}<td class="n"><b>${w.cartoni || ''}</b></td></tr>`).join('')}</tbody>
+    </table></div>
+    <h3 class="sez-stat">Prodotti più ordinati (${SETTIMANE} settimane)</h3>
+    ${top.length ? `<ol class="top">${top.map(t => `<li><span>${t.nome}${conForn ? ` <small>${t.forn}</small>` : ''}</span><b>${t.t}</b></li>`).join('')}</ol>` : '<p class="nota">Ancora nessun dato.</p>'}`;
+}
 function disegnaStorico() {
-  const date = Object.keys(S.ordini).concat(Object.keys(S.invii).map(k => k.split('|')[0]));
-  const uniche = [...new Set(date)].sort().reverse();
-  const giorno = d => daIso(d).toLocaleDateString('it-IT', { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' });
-  const schede = FORNITORI.map(f => {
-    const ordini = uniche.filter(d => totFornitore(d, f.id) > 0 || S.invii[`${d}|${f.id}`]);
-    return `<section class="scheda-storico">
-      <div class="storico-testa"><h3>${f.nome}</h3><span>${ordini.length} ${ordini.length === 1 ? 'ordine' : 'ordini'}</span></div>
-      ${ordini.length ? ordini.map(d => { const st = statoOrdine(d, f.id); const nProd = f.prodotti.filter((_, r) => totRiga(riga(d, f.id, r)) > 0).length; return `
-        <button class="riga-storico" data-f="${f.id}" data-d="${d}">
-          <span class="data">${giorno(d)}</span>
-          <span class="det">${nProd} ${nProd === 1 ? 'prodotto' : 'prodotti'} · <b>${totFornitore(d, f.id)}</b> cartoni</span>
-          <span class="st st-${st}">${NOMI_STATO[st]}</span>
-        </button>`; }).join('') : '<p class="nota" style="margin:8px 16px 16px">Nessun ordine ancora.</p>'}
-    </section>`;
-  }).join('');
-  document.getElementById('vistaStorico').innerHTML = `<h2>Ordini per fornitore</h2><div class="griglia-storico">${schede}</div>`;
-  document.querySelectorAll('.riga-storico').forEach(b => b.onclick = () => { selForn = b.dataset.f; selData = b.dataset.d; mostraMobile('foglio'); });
+  const el = document.getElementById('vistaStorico'); const v = storicoVista;
+  const f = v.fid && FORNITORI.some(x => x.id === v.fid) ? fornitore(v.fid) : null;
+  if (v.tipo !== 'lista' && v.fid && !f) storicoVista = { tipo: 'lista', fid: null };
+  const t = storicoVista;
+  if (t.tipo === 'lista') {
+    const schede = FORNITORI.map(f => { const o = ordiniDi(f.id); return `<section class="scheda-storico">
+      <div class="storico-testa"><button class="nome-forn" data-vf="${f.id}">${f.nome} <span aria-hidden="true">›</span></button><span>${o.length} ${o.length === 1 ? 'ordine' : 'ordini'}</span></div>
+      ${o.length ? o.slice(0, ULTIMI).map(d => rigaStorico(f, d)).join('') + (o.length > ULTIMI ? `<button class="vedi-tutti" data-vf="${f.id}">Vedi tutti i ${o.length} ordini</button>` : '')
+        : '<p class="nota" style="margin:8px 16px 16px">Nessun ordine ancora.</p>'}</section>`; }).join('');
+    el.innerHTML = `<div class="testa-storico"><h2>Ordini per fornitore</h2><button class="btn" id="btnStat">${ic('grafico')} Statistiche</button></div>
+      <p class="nota" style="margin:0 0 16px">Gli ultimi ${ULTIMI} ordini di ogni fornitore. Tocca il nome per vedere tutto lo storico.</p>
+      <div class="griglia-storico">${schede}</div>`;
+    document.getElementById('btnStat').onclick = () => { storicoVista = { tipo: 'stat', fid: null }; disegnaStorico(); window.scrollTo(0, 0); };
+  } else if (t.tipo === 'forn') {
+    const o = ordiniDi(f.id); const mesi = [];
+    for (const d of o) { const m = daIso(d).toLocaleDateString('it-IT', { month: 'long', year: 'numeric' }); (mesi.length && mesi[mesi.length - 1].m === m ? mesi[mesi.length - 1] : mesi[mesi.push({ m, d: [] }) - 1]).d.push(d); }
+    el.innerHTML = `<div class="testa-storico"><div><button class="indietro" id="btnIndietro">‹ Tutti i fornitori</button><h2>${f.nome}</h2></div><button class="btn" id="btnStat">${ic('grafico')} Statistiche</button></div>
+      <p class="nota" style="margin:0 0 16px">${o.length} ${o.length === 1 ? 'ordine' : 'ordini'} in tutto, dal più recente.</p>
+      ${mesi.length ? mesi.map(m => `<section class="scheda-storico lista-piena"><div class="storico-testa"><h3 style="text-transform:capitalize">${m.m}</h3><span>${m.d.length} ${m.d.length === 1 ? 'ordine' : 'ordini'}</span></div>${m.d.map(d => rigaStorico(f, d)).join('')}</section>`).join('') : '<p class="nota">Nessun ordine ancora.</p>'}`;
+    document.getElementById('btnIndietro').onclick = () => { storicoVista = { tipo: 'lista', fid: null }; disegnaStorico(); window.scrollTo(0, 0); };
+    document.getElementById('btnStat').onclick = () => { storicoVista = { tipo: 'stat', fid: f.id }; disegnaStorico(); window.scrollTo(0, 0); };
+  } else {
+    const generale = !f;
+    el.innerHTML = `<div class="testa-storico"><div><button class="indietro" id="btnIndietro">‹ ${generale ? 'Tutti i fornitori' : f.nome}</button><h2>Statistiche${generale ? ' di tutti i fornitori' : `: ${f.nome}`}</h2></div></div>
+      <div class="stat-corpo">${bloccoStat(generale ? FORNITORI.filter(x => x.prodotti.length).map(x => x.id) : [f.id], generale)}</div>`;
+    document.getElementById('btnIndietro').onclick = () => { storicoVista = generale ? { tipo: 'lista', fid: null } : { tipo: 'forn', fid: f.id }; disegnaStorico(); window.scrollTo(0, 0); };
+  }
+  el.querySelectorAll('[data-vf]').forEach(b => b.onclick = () => { storicoVista = { tipo: 'forn', fid: b.dataset.vf }; disegnaStorico(); window.scrollTo(0, 0); });
+  el.querySelectorAll('.riga-storico').forEach(b => b.onclick = () => { selForn = b.dataset.f; selData = b.dataset.d; mostraMobile('foglio'); });
 }
 
 // ---- navigazione ----
@@ -1933,7 +2056,7 @@ function impostaVista(v) {
   disegnaTutto();
 }
 function mostraMobile(quale) {
-  if (quale === 'storico') { impostaVista('storico'); }
+  if (quale === 'storico') { storicoVista = { tipo: 'lista', fid: null }; impostaVista('storico'); }
   else {
     if (vista !== 'ordini') impostaVista('ordini'); else disegnaTutto();
     document.getElementById('colFoglio').classList.toggle('nascosto-mobile', quale !== 'foglio');

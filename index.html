@@ -10,9 +10,9 @@
   :root {
     --verde: #1f3d2b; --verde-2: #2f5d43; --verde-chiaro: #e6efe8;
     --carta: #faf8f3; --bordo: #e2ddd2; --testo: #22251f; --muto: #6c6f66;
-    --rosso: #b3261e; --ambra: #b26a00; --blu: #1d4f91;
+    --rosso: #b3261e; --ambra: #8f5400; --blu: #1d4f91;
     --c1: #2f6fb3; --c2: #c2662d; --c3: #6d4bb0; --c4: #2c8a63;
-    --raggio: 10px;
+    --raggio: 10px; --nav-h: 58px;
   }
   * { box-sizing: border-box; }
   [hidden] { display: none !important; }
@@ -22,8 +22,13 @@
     color: var(--testo); background: var(--carta);
     -webkit-tap-highlight-color: transparent;
   }
-  button, input, select { font: inherit; color: inherit; }
+  button, input, select, textarea { font: inherit; color: inherit; }
   button { cursor: pointer; }
+  :focus-visible { outline: 3px solid #6f9bd1; outline-offset: 2px; }
+  .ic {
+    width: 1.15em; height: 1.15em; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round;
+    stroke-linejoin: round; vertical-align: -.2em; flex: none;
+  }
 
   /* barra in alto */
   header.top {
@@ -64,29 +69,45 @@
   .forn.attivo { background: var(--verde-chiaro); border-left-color: var(--verde); }
   .forn .nome { font-weight: 600; }
   .forn .modo { font-size: 12px; color: var(--muto); }
-  .forn .stato { margin-left: auto; }
-  .icona {
-    width: 30px; height: 30px; border-radius: 8px; display: grid; place-items: center; flex: none;
-    font-size: 15px; background: #f0ede6;
+  .forn .testo { min-width: 0; flex: 1; }
+  .forn .riga-nome { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 8px; }
+  .pill-st {
+    display: inline-flex; align-items: center; gap: 5px; font-size: 11.5px; font-weight: 650; white-space: nowrap;
+    padding: 2px 8px; border-radius: 999px; background: color-mix(in srgb, currentColor 13%, transparent);
   }
+  .pill-st::before { content: ''; width: 6px; height: 6px; border-radius: 50%; background: currentColor; }
+  .filtro-stati { display: flex; flex-wrap: wrap; gap: 6px; padding: 0 12px 8px; }
+  .filtro-stati button {
+    flex: none; border: 1px solid var(--bordo); background: #fff; border-radius: 999px; padding: 4px 10px;
+    font-size: 12.5px; color: var(--muto);
+  }
+  .filtro-stati button b { color: var(--testo, inherit); margin-left: 4px; }
+  .filtro-stati button.attivo { background: var(--verde); border-color: var(--verde); color: #fff; }
+  .filtro-stati button.attivo b { color: #fff; }
+  .icona {
+    width: 32px; height: 32px; border-radius: 9px; display: grid; place-items: center; flex: none;
+    background: #eef2ec; color: var(--verde-2);
+  }
+  .icona .ic { width: 18px; height: 18px; }
+  .forn.nuovo { color: var(--verde-2); font-weight: 600; border-top: 1px dashed var(--bordo); margin-top: 6px; }
+  .forn.nuovo .icona { background: var(--verde-chiaro); }
   .pallino { width: 9px; height: 9px; border-radius: 50%; display: inline-block; }
   .p-vuoto { background: #d6d1c6; } .p-pronto { background: var(--ambra); }
   .p-prog { background: var(--blu); } .p-inviato { background: var(--verde-2); }
-  .legenda { font-size: 12px; color: var(--muto); padding: 10px 14px 16px; display: grid; gap: 4px; }
 
   /* foglio */
-  .foglio { padding: 16px 20px 40px; }
-  .testa-foglio { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 12px 20px; margin-bottom: 12px; }
-  .testa-foglio h2 { margin: 0; font-size: 24px; letter-spacing: .3px; }
+  .foglio { padding: 16px 20px 12px; display: flex; flex-direction: column; overflow: hidden; }
+  .testa-foglio { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 10px 20px; margin-bottom: 14px; }
+  .testa-foglio h2 { margin: 0; font-size: 26px; letter-spacing: .2px; line-height: 1.15; }
   .testa-foglio .cat { color: var(--muto); font-size: 13px; }
-  .badge {
-    display: inline-flex; align-items: center; gap: 6px; font-size: 13px; padding: 5px 10px;
-    border-radius: 999px; background: #fff; border: 1px solid var(--bordo);
-  }
-  .azioni { margin-left: auto; display: flex; gap: 8px; flex-wrap: wrap; }
+  .testa-foglio .sotto { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-top: 6px; color: var(--muto); font-size: 14px; }
+  .azioni { margin-left: auto; display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
   .btn {
     border: 1px solid var(--bordo); background: #fff; padding: 8px 14px; border-radius: 8px; font-weight: 550;
+    min-height: 40px; display: inline-flex; align-items: center; justify-content: center; gap: 6px;
   }
+  .btn.lieve { border-color: transparent; background: transparent; color: var(--verde-2); }
+  .btn.lieve:hover { background: var(--verde-chiaro); }
   .btn:hover { border-color: #c9c2b3; }
   .btn.primario { background: var(--verde); color: #fff; border-color: var(--verde); }
   .btn.primario:hover { background: var(--verde-2); }
@@ -94,6 +115,7 @@
 
   .tabella-wrap {
     background: #fff; border: 1px solid var(--bordo); border-radius: var(--raggio); overflow: auto;
+    flex: 1 1 auto; min-height: 0;
   }
   table.griglia { border-collapse: collapse; width: 100%; min-width: 640px; }
   .griglia th, .griglia td { border-bottom: 1px solid #eeeae2; padding: 0; }
@@ -115,12 +137,23 @@
   .griglia input:focus { background: #fff8d9; box-shadow: inset 0 0 0 2px var(--ambra); }
   .griglia td.camion { border-left: 1px solid #f1eee7; }
   .griglia td.tot { font-weight: 700; font-size: 16px; background: #f6f3ec; font-variant-numeric: tabular-nums; }
-  .griglia tfoot td { background: #f6f3ec; font-weight: 700; padding: 8px 6px; border-top: 2px solid var(--bordo); }
+  .griglia tfoot td {
+    background: #f6f3ec; font-weight: 700; padding: 8px 6px; border-top: 2px solid var(--bordo);
+    position: sticky; bottom: 0; z-index: 2;
+  }
   .th-c1 { color: var(--c1) !important; } .th-c2 { color: var(--c2) !important; }
   .th-c3 { color: var(--c3) !important; } .th-c4 { color: var(--c4) !important; }
   .nuova-riga { padding: 10px; text-align: center; }
+  .griglia tr.riga-nuova td { padding: 6px; background: #fff; }
+  .btn-aggiungi {
+    position: sticky; left: 6px; display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 14px;
+    border: 1.5px dashed var(--bordo); border-radius: 10px; background: transparent; color: var(--verde-2); font-weight: 600;
+  }
+  .btn-aggiungi:hover { background: var(--verde-chiaro); }
+  @keyframes appena { from { background: #fff1b8; } to { background: inherit; } }
+  .griglia tr.appena td { animation: appena 1.6s ease-out; }
   .vuoto-catalogo { padding: 30px; text-align: center; color: var(--muto); }
-  .nota-foglio { font-size: 12.5px; color: var(--muto); margin-top: 10px; }
+  .nota-foglio { font-size: 12.5px; color: var(--muto); margin-top: 8px; flex: none; }
 
   /* calendario */
   .calendario { border-left: 1px solid var(--bordo); background: #fff; padding-bottom: 30px; }
@@ -197,25 +230,101 @@
 
   /* finestra invio */
   dialog {
-    border: 0; border-radius: 14px; padding: 0; width: min(640px, 94vw); max-height: 88vh;
-    box-shadow: 0 20px 60px rgba(0,0,0,.25);
+    border: 0; border-radius: 16px; padding: 0; width: min(640px, 94vw); max-height: 90vh; max-height: 90dvh;
+    box-shadow: 0 20px 60px rgba(0,0,0,.25); color: var(--testo);
   }
+  dialog[open] { display: flex; flex-direction: column; }
   dialog::backdrop { background: rgba(20,24,18,.45); }
-  .dlg-testa { padding: 16px 18px 8px; }
+  dialog.centro { width: min(420px, 92vw); }
+  dialog.centro form { display: contents; }
+  .dlg-testa { padding: 16px 18px 8px; flex: none; }
   .dlg-testa h3 { margin: 0 0 4px; }
-  .dlg-corpo { padding: 8px 18px; max-height: 55vh; overflow: auto; }
+  .dlg-corpo { padding: 8px 18px 16px; flex: 1 1 auto; min-height: 0; overflow: auto; }
   .dlg-piede {
-    display: flex; gap: 8px; align-items: center; flex-wrap: wrap; padding: 12px 18px 16px;
-    border-top: 1px solid var(--bordo);
+    display: grid; gap: 10px; padding: 12px 18px 16px; border-top: 1px solid var(--bordo); flex: none;
   }
-  .dlg-piede .spazio { flex: 1; }
-  .dlg-piede input { padding: 7px 8px; border: 1px solid var(--bordo); border-radius: 8px; }
+  .dlg-piede .quando { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+  .dlg-piede .quando .et { font-weight: 600; font-size: 14px; }
+  .dlg-piede .dlg-azioni { display: flex; gap: 8px; justify-content: space-between; }
+  .dlg-piede input { padding: 8px 10px; min-height: 40px; border: 1px solid var(--bordo); border-radius: 8px; }
+  .dlg-barra {
+    display: flex; align-items: center; gap: 8px; padding: 6px 8px; border-bottom: 1px solid var(--bordo); flex: none;
+  }
+  .dlg-barra h3 { flex: 1; text-align: center; margin: 0; font-size: 16px; }
+  .btn-testo {
+    border: 0; background: transparent; color: var(--blu); font-weight: 500; min-height: 44px; min-width: 64px;
+    padding: 0 10px; border-radius: 8px;
+  }
+  .btn-testo.forte { font-weight: 700; }
+  .btn-testo:disabled { color: #a9a99f; cursor: default; }
+  .passi-barra { display: flex; gap: 4px; margin: 6px 0 10px; }
+  .passi-barra i { flex: 1; height: 4px; border-radius: 99px; background: #e6e1d6; }
+  .passi-barra i.fatto { background: var(--verde-2); }
+  .passo-n { font-size: 12.5px; color: var(--muto); }
+  .passo-t { margin: 2px 0 14px; font-size: 22px; }
+  .campo { display: grid; gap: 5px; margin: 0 0 14px; border: 0; padding: 0; min-width: 0; }
+  .campo > span { font-weight: 600; font-size: 14px; }
+  .campo em { font-weight: 400; font-style: normal; color: var(--muto); }
+  .campo input[type=text], .campo input:not([type]), .campo input[type=email], .campo input[type=url],
+  .campo input[type=tel], .campo input[type=time], .campo textarea {
+    padding: 10px 12px; border: 1px solid var(--bordo); border-radius: 10px; background: #fff; font-size: 16px;
+    min-height: 44px; width: 100%;
+  }
+  .campo textarea { resize: vertical; line-height: 1.4; }
+  .nota { font-size: 12.5px; color: var(--muto); margin: 6px 0 0; }
+  .scelte { display: grid; gap: 8px; }
+  .scelta {
+    display: flex; gap: 12px; align-items: flex-start; padding: 12px; border: 1.5px solid var(--bordo);
+    border-radius: 12px; cursor: pointer; background: #fff;
+  }
+  .scelta:has(input:checked) { border-color: var(--verde); background: var(--verde-chiaro); }
+  .scelta:has(input:focus-visible) { outline: 3px solid #6f9bd1; outline-offset: 2px; }
+  .scelta input { position: absolute; opacity: 0; pointer-events: none; }
+  .scelta small { display: block; color: var(--muto); font-size: 13px; margin-top: 2px; }
+  .scelta .ic-sc { color: var(--verde-2); font-size: 20px; line-height: 1; margin-top: 2px; }
+  .giorni-sc { display: flex; flex-wrap: wrap; gap: 8px; }
+  .giorni-sc button {
+    min-width: 52px; min-height: 44px; border: 1.5px solid var(--bordo); background: #fff; border-radius: 12px; font-weight: 600;
+  }
+  .giorni-sc button[aria-pressed=true] { background: var(--verde); border-color: var(--verde); color: #fff; }
+  .zona { border: 1.5px dashed #cfc8ba; border-radius: 12px; padding: 12px; margin-bottom: 12px; background: #fdfcf9; }
+  .zona h4 { margin: 0 0 2px; font-size: 15px; }
+  .zona p { margin: 0 0 8px; color: var(--muto); font-size: 13px; }
+  .miniature { display: grid; grid-template-columns: repeat(auto-fill, minmax(96px, 1fr)); gap: 8px; margin-top: 10px; }
+  .mini {
+    position: relative; border: 1px solid var(--bordo); border-radius: 8px; overflow: hidden; background: #f6f3ec;
+    aspect-ratio: 3 / 4; display: grid; place-items: center;
+  }
+  .mini img { width: 100%; height: 100%; object-fit: cover; }
+  .mini-file { display: grid; gap: 4px; justify-items: center; padding: 6px; text-align: center; color: var(--muto); font-size: 11px; word-break: break-all; }
+  .mini-file .ic { width: 28px; height: 28px; }
+  .mini .pg { position: absolute; left: 4px; top: 4px; background: rgba(0,0,0,.7); color: #fff; font-size: 12px; padding: 1px 7px; border-radius: 99px; }
+  .mini .az { position: absolute; left: 0; right: 0; bottom: 0; display: flex; justify-content: space-between; background: rgba(255,255,255,.88); }
+  .mini .az button { width: 34px; height: 32px; border: 0; background: transparent; font-size: 16px; }
+  .chk { display: flex; gap: 10px; align-items: center; min-height: 44px; font-size: 15px; }
+  .chk input { width: 22px; height: 22px; accent-color: var(--verde-2); }
+  .riga-az { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; }
+  .pagina { border: 1px solid var(--bordo); border-radius: 8px; background: #fff; margin-top: 10px; overflow: hidden; }
+  .pagina:first-of-type { margin-top: 8px; }
+  .pg-testa, .pg-piede {
+    display: flex; justify-content: space-between; gap: 8px; padding: 6px 10px; font-size: 12.5px; color: var(--muto); background: #f6f3ec;
+  }
+  .pg-piede { justify-content: flex-end; border-top: 1px solid var(--bordo); }
+  .anteprima .pagina table { margin: 0; width: 100%; }
+  .anteprima .pagina th, .anteprima .pagina td { padding: 6px 10px; }
   .anteprima {
     border: 1px solid var(--bordo); border-radius: 10px; padding: 14px; background: #fcfbf8; font-size: 14px;
   }
   .anteprima table { border-collapse: collapse; width: 100%; margin-top: 8px; font-size: 13.5px; }
   .anteprima th, .anteprima td { border-bottom: 1px solid #ece8df; padding: 5px 6px; text-align: left; }
   .anteprima td.n, .anteprima th.n { text-align: right; font-variant-numeric: tabular-nums; }
+  .copione { margin: 8px 0 0; padding: 10px 12px; border-left: 3px solid var(--blu); background: #fff; border-radius: 6px; font-size: 14px; line-height: 1.5; }
+  .sez-controlli { margin: 16px 0 6px; font-size: 14px; }
+  .controlli { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; font-size: 13.5px; }
+  .controlli li { padding: 7px 10px; border-radius: 8px; background: #f4f4f1; }
+  .controlli li b { display: inline-block; width: 16px; text-align: center; }
+  .controlli .liv-errore { background: #fbe7e4; }
+  .controlli .liv-attenzione { background: #fdf3dc; }
   .passi { margin: 6px 0 0; padding-left: 20px; }
   .passi li { margin: 4px 0; }
   .tag { font-size: 11px; font-weight: 700; padding: 2px 7px; border-radius: 6px; background: #eef2fa; color: var(--blu); }
@@ -235,6 +344,8 @@
   @media (max-width: 1150px) {
     main.ordini { grid-template-columns: 220px minmax(0, 1fr); height: auto; }
     .calendario { grid-column: 1 / -1; border-left: 0; border-top: 1px solid var(--bordo); }
+    .foglio { overflow: visible; }
+    .tabella-wrap { max-height: 70vh; flex: none; }
     .eventi { grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); }
   }
 
@@ -244,7 +355,8 @@
     header.top .viste { display: none; }
     main.ordini { display: block; height: auto; padding-bottom: 76px; }
     .fornitori { border-right: 0; border-bottom: 1px solid var(--bordo); }
-    .fornitori h2, .legenda { display: none; }
+    .fornitori h2 { display: none; }
+    .filtro-stati { flex-wrap: nowrap; overflow-x: auto; padding-top: 10px; padding-bottom: 0; }
     .lista-forn { display: flex; overflow-x: auto; gap: 6px; padding: 10px 12px; scroll-snap-type: x mandatory; }
     .forn {
       width: auto; flex: none; border: 1px solid var(--bordo); border-radius: 999px; padding: 6px 12px 6px 6px;
@@ -253,10 +365,17 @@
     .forn.attivo { border-color: var(--verde); }
     .forn .modo { display: none; }
     .forn .icona { width: 26px; height: 26px; font-size: 13px; }
-    .foglio { padding: 12px 10px 20px; }
-    .testa-foglio h2 { font-size: 20px; }
+    .foglio { padding: 12px 10px 20px; overflow: visible; }
+    .testa-foglio h2 { font-size: 22px; }
     .azioni { margin-left: 0; width: 100%; }
-    .azioni .btn { flex: 1; }
+    .azioni .btn { flex: 1; min-height: 44px; }
+    .azioni .btn.lieve { flex: 0 0 auto; }
+    .btn { min-height: 44px; }
+    .tabella-wrap { overflow: visible; max-height: none; flex: none; }
+    .griglia tfoot td { bottom: calc(var(--nav-h) + env(safe-area-inset-bottom)); }
+    .mese button { width: 44px; height: 44px; }
+    dialog { width: 100vw; max-width: 100vw; margin: auto 0 0; border-radius: 16px 16px 0 0; max-height: 92dvh; }
+    dialog.centro { width: min(420px, 92vw); margin: auto; border-radius: 16px; }
     table.griglia { min-width: 0; }
     .griglia th { padding: 8px 2px; font-size: 11px; }
     .griglia th.num, .griglia td.num { width: 42px; min-width: 42px; }
@@ -273,14 +392,159 @@
       border: 0; background: transparent; padding: 9px 0 10px; font-size: 12px; color: var(--muto);
       display: flex; flex-direction: column; align-items: center; gap: 2px;
     }
-    .nav-mobile button span { font-size: 20px; line-height: 1; }
+    .nav-mobile button span { font-size: 22px; line-height: 1; height: 24px; }
     .nav-mobile button.attiva { color: var(--verde); font-weight: 700; }
     .solo-mobile { display: initial; }
     .tappa-testa { flex-wrap: wrap; }
     .tappa-testa .link { margin-left: 38px; width: 100%; }
   }
-  @media (hover: none) { .forn:hover, .giorno:hover { background: inherit; } }
+  /* sul touch l'hover resta dopo il tocco: non deve cancellare lo sfondo di fornitore attivo e giorno selezionato */
+  @media (hover: none) { .forn:not(.attivo):hover, .giorno:not(.sel):hover { background: transparent; } }
   @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+
+  /* ===== GRAFICA VETRO CHIARO, come il portale dello Studio Navale Orsini: sfondo bianco, riquadri di vetro,
+     testo scuro, un solo colore forte (verde) per l'azione principale; verde = inviato, ambra = da inviare, rosso = errore ===== */
+  :root {
+    --testo: #14231a; --muto: #5f6b62; --bordo: rgba(31,61,43,.18); --carta: #fff;
+    --accento: #2f7a52; --accento2: #1f3d2b; --blu: #2f5d43; --prog: #1d4f91; --ambra: #b45309; --rosso: #d02548; --ok: #047857;
+    --tinta: rgba(47,122,82,.09); --vetro: rgba(255,255,255,.66);
+    --neon: 0 8px 22px -6px rgba(31,61,43,.45); --ease: cubic-bezier(.23, 1, .32, 1); --raggio: 14px;
+  }
+  html { background: #fff; }
+  body { font-family: "Segoe UI", system-ui, -apple-system, Roboto, sans-serif; background: #fff; display: flex; flex-direction: column; }
+  ::selection { background: rgba(47,122,82,.25); }
+  :focus-visible { outline: 2px solid #2f7a52; outline-offset: 2px; }
+  * { scrollbar-color: rgba(31,61,43,.3) transparent; }
+
+  /* testata: pillola di vetro */
+  header.top {
+    margin: 12px 12px 10px; border-radius: 18px; padding: 12px 18px; background: rgba(255,255,255,.62); color: var(--testo);
+    border: 1px solid var(--bordo); box-shadow: 0 8px 30px rgba(31,61,43,.10);
+    backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
+  }
+  header.top h1 { font-weight: 650; letter-spacing: -.01em; }
+  header.top .sub { color: var(--muto); opacity: 1; }
+  .viste { background: transparent; gap: 6px; padding: 0; }
+  .viste button { background: rgba(255,255,255,.8); color: var(--muto); border: 1px solid var(--bordo); padding: 7px 18px; font-weight: 500; }
+  .viste button.attiva { background: linear-gradient(135deg, #4aa777, var(--accento) 45%, var(--accento2)); color: #fff; border-color: transparent; font-weight: 600; box-shadow: var(--neon); }
+  .avviso-bozza { margin: 0 12px 12px; border: 0; border-radius: 12px; background: rgba(245,158,11,.13); color: #92400e; }
+
+  /* tre colonne = tre riquadri di vetro */
+  main.ordini { flex: 1; min-height: 0; height: auto; gap: 12px; padding: 0 12px 12px; }
+  .fornitori, .foglio, .calendario {
+    background: var(--vetro); border: 1px solid var(--bordo); border-radius: 18px;
+    box-shadow: 0 14px 40px -18px rgba(31,61,43,.25);
+  }
+  .fornitori h2, .calendario h2 { color: var(--muto); letter-spacing: .06em; }
+  .forn { border-left-width: 3px; transition: background-color 160ms var(--ease); }
+  .forn.attivo { background: rgba(47,122,82,.09); border-left-color: var(--accento); }
+  .forn.nuovo { color: var(--blu); border-top-color: var(--bordo); }
+  .icona { background: var(--tinta); color: var(--blu); border-radius: 10px; }
+  .forn.nuovo .icona { background: rgba(47,122,82,.12); }
+  .pill-st { border: 1px solid color-mix(in srgb, currentColor 30%, transparent); background: color-mix(in srgb, currentColor 10%, transparent); }
+  .st-vuoto { color: var(--muto); } .st-pronto { color: var(--ambra); } .st-prog { color: var(--prog); } .st-inviato { color: var(--ok); }
+  .p-pronto { background: var(--ambra); } .p-prog { background: var(--prog); } .p-inviato { background: var(--ok); }
+  .filtro-stati button { background: rgba(255,255,255,.8); border-color: var(--bordo); color: var(--muto); transition: background-color 160ms var(--ease), border-color 160ms var(--ease); }
+  .filtro-stati button.attivo { background: linear-gradient(135deg, #4aa777, var(--accento) 50%, var(--accento2)); border-color: transparent; color: #fff; box-shadow: 0 4px 14px -4px rgba(31,61,43,.5); }
+
+  /* tasti: pillole; il blu pieno solo per l'azione principale */
+  .btn { border-radius: 999px; border-color: var(--bordo); background: rgba(255,255,255,.9); color: var(--testo); padding: 8px 18px; transition: background-color 160ms var(--ease), border-color 160ms var(--ease), color 160ms var(--ease), transform 160ms var(--ease); }
+  .btn.lieve { background: transparent; border-color: transparent; color: var(--blu); }
+  .btn.primario { background: linear-gradient(135deg, #4aa777, var(--accento) 50%, var(--accento2)); color: #fff; border-color: transparent; box-shadow: var(--neon); }
+  .btn:disabled { background: rgba(31,61,43,.07); color: #8d9a90; border-color: var(--bordo); box-shadow: none; cursor: default; }
+  .btn:active:not(:disabled) { transform: scale(.97); }
+  @media (hover: hover) {
+    .forn:not(.attivo):hover, .giorno:not(.sel):hover { background: var(--tinta); }
+    .btn:hover:not(:disabled) { border-color: rgba(47,122,82,.55); color: #1f3d2b; background: #fff; }
+    .btn.lieve:hover:not(:disabled) { background: var(--tinta); border-color: transparent; }
+    .btn.primario:hover:not(:disabled) { background: linear-gradient(135deg, #5bb98a, #3a8c61 50%, #234c36); color: #fff; }
+    .filtro-stati button:not(.attivo):hover { background: #fff; border-color: rgba(47,122,82,.5); }
+    .evento:hover { border-color: rgba(47,122,82,.5); }
+    .btn-aggiungi:hover { background: var(--tinta); }
+  }
+
+  /* foglio d'ordine */
+  .testa-foglio h2 { letter-spacing: -.01em; }
+  .tabella-wrap { background: #fff; border-color: var(--bordo); border-radius: var(--raggio); }
+  .griglia th, .griglia td { border-bottom-color: rgba(31,61,43,.09); }
+  .griglia th { background: #f1f6f2; color: var(--muto); letter-spacing: .06em; }
+  .griglia tr.ha-qta { background: #f6faf7; }
+  .griglia td.camion { border-left-color: rgba(31,61,43,.07); }
+  .griglia td.tot { background: #f1f6f2; color: var(--testo); }
+  .griglia tfoot td { background: #e6efe8; border-top-color: rgba(31,61,43,.2); }
+  .griglia input:focus { background: #eef5f0; box-shadow: inset 0 0 0 2px var(--accento); }
+  .griglia tr.riga-nuova td { background: #fff; }
+  .btn-aggiungi { border-color: rgba(47,122,82,.45); color: var(--blu); border-radius: 999px; transition: background-color 160ms var(--ease); }
+  @keyframes appena { from { background: rgba(47,122,82,.18); } to { background: inherit; } }
+
+  /* calendario */
+  .mese button { background: var(--tinta); border-radius: 999px; color: var(--blu); }
+  .giorno.oggi { color: var(--accento2); }
+  .giorno.sel { background: linear-gradient(135deg, #4aa777, var(--accento) 50%, var(--accento2)); color: #fff; box-shadow: 0 4px 12px -3px rgba(31,61,43,.55); }
+  .giorno.fuori { color: #b9c4bb; }
+  .giorno .punti i.ok { background: var(--ok); }
+  .evento { background: rgba(255,255,255,.9); border-color: var(--bordo); border-radius: var(--raggio); transition: border-color 160ms var(--ease); }
+
+  /* vista camion */
+  main.camion { width: 100%; }
+  .scelta-camion button { background: rgba(255,255,255,.9); border: 1.5px solid var(--bordo); border-radius: 16px; }
+  .scelta-camion button.attivo { background: rgba(47,122,82,.08); }
+  .progresso { background: rgba(31,61,43,.09); }
+  .progresso div { background: linear-gradient(90deg, #4aa777, var(--accento2)); }
+  .tappa { background: var(--vetro); border-color: var(--bordo); border-radius: 18px; box-shadow: 0 14px 40px -18px rgba(31,61,43,.25); }
+  .tappa-testa, .voce { border-bottom-color: rgba(31,61,43,.09); }
+  .tappa-testa .n { background: linear-gradient(135deg, #4aa777, var(--accento) 50%, var(--accento2)); box-shadow: 0 4px 12px -3px rgba(31,61,43,.5); }
+  .tappa-testa .link a { border-color: var(--bordo); border-radius: 999px; background: #fff; color: var(--testo); }
+  .voce .check { border-color: rgba(31,61,43,.3); }
+  .voce.fatto .check { background: var(--ok); border-color: var(--ok); }
+  .riga-data input { border-color: var(--bordo); border-radius: 12px; }
+
+  /* finestre: vetro bianco su fondo azzurrato */
+  dialog { background: rgba(255,255,255,.94); border: 1px solid rgba(31,61,43,.2); border-radius: 22px; box-shadow: 0 30px 80px rgba(31,61,43,.28);
+    backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px); }
+  dialog::backdrop { background: rgba(214,230,218,.5); backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); }
+  .dlg-piede, .dlg-barra { border-color: rgba(31,61,43,.14); }
+  .btn-testo { color: var(--blu); }
+  .campo input[type=text], .campo input:not([type]), .campo input[type=email], .campo input[type=url],
+  .campo input[type=tel], .campo input[type=time], .campo textarea, .dlg-piede input { border-color: var(--bordo); border-radius: 12px; background: rgba(255,255,255,.95); }
+  .campo input:focus, .campo textarea:focus, .dlg-piede input:focus { outline: 2px solid rgba(47,122,82,.55); outline-offset: 0; }
+  input::placeholder, textarea::placeholder { color: #8d9a90; }
+  .scelta { border-color: var(--bordo); border-radius: 14px; }
+  .scelta:has(input:checked) { border-color: var(--accento); background: rgba(47,122,82,.07); }
+  .scelta .ic-sc { color: var(--blu); }
+  .giorni-sc button { border-color: var(--bordo); }
+  .giorni-sc button[aria-pressed=true] { background: linear-gradient(135deg, #4aa777, var(--accento) 50%, var(--accento2)); border-color: transparent; }
+  .passi-barra i { background: rgba(31,61,43,.1); } .passi-barra i.fatto { background: var(--accento); }
+  .zona { border-color: rgba(31,61,43,.3); background: rgba(47,122,82,.03); }
+  .chk input { accent-color: var(--accento); }
+  .anteprima { background: rgba(47,122,82,.04); border-color: rgba(31,61,43,.12); }
+  .anteprima th, .anteprima td { border-bottom-color: rgba(31,61,43,.1); }
+  .pagina { border-color: var(--bordo); } .pg-testa, .pg-piede { background: #f1f6f2; }
+  .copione { border-left-color: var(--accento); }
+  .controlli li { background: rgba(31,61,43,.05); }
+  .controlli .liv-errore { background: rgba(208,37,72,.09); }
+  .controlli .liv-attenzione { background: rgba(245,158,11,.13); }
+  .tag { background: rgba(47,122,82,.1); color: var(--blu); }
+  .toast { background: #1f3d2b; border-radius: 14px; box-shadow: 0 12px 30px rgba(11,31,92,.35); }
+  @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) { header.top, dialog { background: #fff; } }
+
+  @media (max-width: 1150px) {
+    main.ordini { flex: none; }
+    .calendario { border: 1px solid var(--bordo); }
+  }
+  @media (max-width: 760px) {
+    header.top { margin: 8px 8px 8px; padding: 10px 14px; padding-top: max(10px, env(safe-area-inset-top)); }
+    .avviso-bozza { margin: 0 8px 8px; }
+    main.ordini { padding: 0 8px 84px; }
+    .fornitori, .foglio, .calendario { margin-bottom: 8px; border-radius: 16px; }
+    .fornitori { border-bottom: 1px solid var(--bordo); }
+    .forn { border: 1px solid var(--bordo); background: rgba(255,255,255,.9); }
+    .forn.attivo { border-color: var(--accento); background: rgba(47,122,82,.09); }
+    .nav-mobile { background: rgba(255,255,255,.82); border-top: 1px solid var(--bordo); backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px); }
+    .nav-mobile button.attiva { color: var(--accento2); }
+    dialog { border-radius: 22px 22px 0 0; }
+    dialog.centro { border-radius: 22px; }
+  }
 </style>
 </head>
 <body>
@@ -301,13 +565,8 @@
 <main class="ordini" id="vistaOrdini">
   <aside class="fornitori" id="colFornitori">
     <h2>Fornitori</h2>
+    <div class="filtro-stati" id="filtroStati"></div>
     <div class="lista-forn" id="listaFornitori"></div>
-    <div class="legenda">
-      <div><span class="pallino p-vuoto"></span> da compilare</div>
-      <div><span class="pallino p-pronto"></span> compilato, da inviare</div>
-      <div><span class="pallino p-prog"></span> invio programmato</div>
-      <div><span class="pallino p-inviato"></span> inviato</div>
-    </div>
   </aside>
 
   <section class="foglio" id="colFoglio"></section>
@@ -328,21 +587,41 @@
 <main class="camion" id="vistaCamion" hidden></main>
 
 <nav class="nav-mobile" id="navMobile">
-  <button data-m="foglio" class="attiva"><span>📝</span>Ordine</button>
-  <button data-m="calendario"><span>📅</span>Calendario</button>
-  <button data-m="camion"><span>🚚</span>Camion</button>
+  <button data-m="foglio" class="attiva"><span data-ic="foglio"></span>Ordine</button>
+  <button data-m="calendario"><span data-ic="calendario"></span>Calendario</button>
+  <button data-m="camion"><span data-ic="camion"></span>Camion</button>
 </nav>
 
-<dialog id="dlgInvio"></dialog>
+<dialog id="dlgInvio" aria-label="Invio dell'ordine"></dialog>
+<dialog id="dlgNuovo" aria-label="Nuovo fornitore"></dialog>
+<dialog id="dlgProdotto" class="centro" aria-label="Nuovo prodotto"></dialog>
 <div class="toast" id="toast"></div>
 
 <script>
 // ---- dati di prova: nomi presi dai moduli cartacei, quantità e orari inventati ----
+// icone di linea, tutte con lo stesso tratto
+const ICONE = {
+  mail: '<rect x="3" y="5" width="18" height="14" rx="2.5"/><path d="m4 7 8 6 8-6"/>',
+  file: '<path d="M7 3h7l4 4v14H7z"/><path d="M14 3v4h4M10 12h5M10 16h5"/>',
+  globo: '<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18"/>',
+  telefono: '<path d="M6 3h3l2 5-2 1.5a11 11 0 0 0 5.5 5.5L16 13l5 2v3a2 2 0 0 1-2 2A16 16 0 0 1 4 5a2 2 0 0 1 2-2z"/>',
+  camion: '<path d="M3 6h11v10H3zM14 9h4l3 3v4h-7"/><circle cx="7.5" cy="17.5" r="1.8"/><circle cx="17" cy="17.5" r="1.8"/>',
+  foglio: '<path d="M5 4h14v16H5z"/><path d="M5 9h14M5 14h14M10 9v11"/>',
+  calendario: '<rect x="3.5" y="5" width="17" height="15" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/>',
+  piu: '<path d="M12 5v14M5 12h14"/>',
+  su: '<path d="M12 16V5M7.5 9.5 12 5l4.5 4.5M5 19h14"/>',
+  foto: '<path d="M4 8h3l1.5-2.5h7L17 8h3v11H4z"/><circle cx="12" cy="13.5" r="3.5"/>',
+};
+const ic = n => `<svg class="ic" viewBox="0 0 24 24" aria-hidden="true">${ICONE[n]}</svg>`;
+document.querySelectorAll('[data-ic]').forEach(e => { e.innerHTML = ic(e.dataset.ic); });
+// i testi scritti dall'utente entrano nell'HTML solo dopo questo passaggio
+const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+
 const MODI = {
-  'mail-totali': { icona: '✉️', nome: 'Mail con i totali' },
-  'mail-modulo': { icona: '📄', nome: 'Modulo del fornitore via mail' },
-  'portale':     { icona: '🌐', nome: 'Portale online (robot)' },
-  'telefono':    { icona: '📞', nome: 'Telefono' },
+  'mail-totali': { icona: ic('mail'), nome: 'Mail con i totali' },
+  'mail-modulo': { icona: ic('file'), nome: 'Modulo del fornitore via mail' },
+  'portale':     { icona: ic('globo'), nome: 'Portale online (robot)' },
+  'telefono':    { icona: ic('telefono'), nome: 'Telefono' },
 };
 
 const FORNITORI = [
@@ -420,6 +699,11 @@ const GIORNI_SETT = ['lun', 'mar', 'mer', 'gio', 'ven', 'sab', 'dom'];
 const CHIAVE = 'grassi-ordini-bozza-v1';
 let S = JSON.parse(localStorage.getItem(CHIAVE) || 'null');
 if (!S) S = { ordini: {}, invii: {}, caricati: {}, seme: false };
+S.extra ??= []; // fornitori aggiunti a mano
+FORNITORI.push(...S.extra);
+// prodotti aggiunti a mano ai fornitori di prova (quelli dei fornitori aggiunti stanno gia' in S.extra)
+S.prodAggiunti ??= {};
+for (const [fid, lista] of Object.entries(S.prodAggiunti)) FORNITORI.find(f => f.id === fid)?.prodotti.push(...lista);
 const salva = () => localStorage.setItem(CHIAVE, JSON.stringify(S));
 
 const iso = d => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
@@ -487,15 +771,35 @@ function eventiGiorno(data) {
 }
 
 // ---- disegno: fornitori ----
+let filtroStato = 'tutti';
+function testoStatoBreve(fid) {
+  const st = statoOrdine(selData, fid); const inv = S.invii[`${selData}|${fid}`];
+  if (st === 'prog') {
+    const g = inv.giorno ? daIso(inv.giorno).toLocaleDateString('it-IT', { day: 'numeric', month: 'short' }) + ' ' : '';
+    return `programmato ${g}${inv.ora}`;
+  }
+  return st === 'inviato' ? `inviato ${inv.ora}` : NOMI_STATO[st];
+}
 function disegnaFornitori() {
+  const stati = FORNITORI.map(f => statoOrdine(selData, f.id));
+  const chip = (k, nome, n) => `<button data-s="${k}" class="${filtroStato === k ? 'attivo' : ''}">${nome}<b>${n}</b></button>`;
+  const fs = document.getElementById('filtroStati');
+  fs.innerHTML = chip('tutti', 'Tutti', FORNITORI.length) +
+    Object.keys(NOMI_STATO).map(k => chip(k, NOMI_STATO[k], stati.filter(s => s === k).length)).join('');
+  fs.querySelectorAll('button').forEach(b => b.onclick = () => { filtroStato = b.dataset.s; disegnaFornitori(); });
+
   const el = document.getElementById('listaFornitori');
-  el.innerHTML = FORNITORI.map(f => `
+  el.innerHTML = FORNITORI.filter((f, i) => filtroStato === 'tutti' || stati[i] === filtroStato).map(f => `
     <button class="forn ${f.id === selForn ? 'attivo' : ''}" data-f="${f.id}">
       <span class="icona">${MODI[f.modo].icona}</span>
-      <span><div class="nome">${f.nome}</div><div class="modo">${MODI[f.modo].nome}</div></span>
-      <span class="stato"><span class="pallino p-${statoOrdine(selData, f.id)}"></span></span>
-    </button>`).join('');
-  el.querySelectorAll('.forn').forEach(b => b.onclick = () => { selForn = b.dataset.f; disegnaTutto(); mostraMobile('foglio'); });
+      <span class="testo">
+        <div class="riga-nome"><span class="nome">${f.nome}</span><span class="pill-st st-${statoOrdine(selData, f.id)}">${testoStatoBreve(f.id)}</span></div>
+        <div class="modo">${MODI[f.modo].nome}</div>
+      </span>
+    </button>`).join('') || '<div class="nota" style="padding:10px 14px">Nessun fornitore in questo stato.</div>';
+  el.insertAdjacentHTML('beforeend', `<button class="forn nuovo" id="btnNuovoForn"><span class="icona">${ic('piu')}</span><span class="testo"><span class="nome">Aggiungi fornitore</span></span></button>`);
+  el.querySelectorAll('.forn[data-f]').forEach(b => b.onclick = () => { selForn = b.dataset.f; disegnaTutto(); mostraMobile('foglio'); });
+  document.getElementById('btnNuovoForn').onclick = apriNuovoFornitore;
 }
 
 // ---- disegno: foglio d'ordine ----
@@ -506,14 +810,16 @@ function disegnaFoglio() {
   const dataLeggibile = daIso(selData).toLocaleDateString('it-IT', { weekday: 'long', day: 'numeric', month: 'long' });
   let corpo;
   if (!f.prodotti.length) {
-    corpo = `<div class="vuoto-catalogo">Catalogo di ${f.nome} non ancora caricato.<br>Serve il foglio prodotti o l'accesso al portale.</div>`;
+    corpo = `<div class="vuoto-catalogo">Catalogo di ${f.nome} non ancora caricato.<br>Serve il foglio prodotti o l'accesso al portale.
+      <div style="margin-top:14px"><button class="btn" id="btnNuovoProd">${ic('piu')} Aggiungi un prodotto a mano</button></div></div>`;
   } else {
+    const mCod = f.col?.cod !== false, mGrassi = f.col?.grassi !== false;
     const righe = f.prodotti.map((p, r) => {
       const o = riga(selData, f.id, r); const t = totRiga(o);
       return `<tr class="${t ? 'ha-qta' : ''}" data-r="${r}">
-        <td class="testo cod col-cod">${p[0]}</td>
+        ${mCod ? `<td class="testo cod col-cod">${p[0]}</td>` : ''}
         <td class="testo prod">${p[1]}</td>
-        <td class="testo cod col-cod">${p[2]}</td>
+        ${mGrassi ? `<td class="testo cod col-cod">${p[2]}</td>` : ''}
         ${CAMION.map((c, i) => `<td class="num camion"><input inputmode="numeric" data-r="${r}" data-c="${i}" value="${o.c[i] || ''}" aria-label="${p[1]} camion ${c}"></td>`).join('')}
         <td class="num camion"><input inputmode="numeric" data-r="${r}" data-c="agg" value="${o.agg || ''}" aria-label="${p[1]} aggiunta"></td>
         <td class="num tot">${t || ''}</td>
@@ -523,18 +829,21 @@ function disegnaFoglio() {
     const totAgg = f.prodotti.reduce((a, __, r) => a + (+riga(selData, f.id, r).agg || 0), 0);
     corpo = `<div class="tabella-wrap"><table class="griglia">
       <thead><tr>
-        <th class="col-cod">Cod.</th><th>Prodotto</th><th class="col-cod">Cod. Grassi</th>
-        ${CAMION.map(c => `<th class="num th-c${c}">🚚 ${c}</th>`).join('')}
+        ${mCod ? '<th class="col-cod">Cod.</th>' : ''}<th>Prodotto</th>${mGrassi ? '<th class="col-cod">Cod. Grassi</th>' : ''}
+        ${CAMION.map(c => `<th class="num th-c${c}">${ic('camion')} ${c}</th>`).join('')}
         <th class="num" title="Aggiunte fuori dai camion">+</th><th class="num">Tot</th>
       </tr></thead>
-      <tbody>${righe}</tbody>
+      <tbody>${righe}
+        <tr class="riga-nuova"><td colspan="${3 + CAMION.length + (mCod ? 1 : 0) + (mGrassi ? 1 : 0)}">
+          <button class="btn-aggiungi" id="btnNuovoProd">${ic('piu')} Aggiungi prodotto</button></td></tr>
+      </tbody>
       <tfoot><tr>
-        <td class="col-cod"></td><td>Totale cartoni</td><td class="col-cod"></td>
+        ${mCod ? '<td class="col-cod"></td>' : ''}<td>Totale cartoni</td>${mGrassi ? '<td class="col-cod"></td>' : ''}
         ${totCamion.map(t => `<td class="num">${t || ''}</td>`).join('')}
         <td class="num">${totAgg || ''}</td><td class="num">${totFornitore(selData, f.id) || ''}</td>
       </tr></tfoot>
     </table></div>
-    <div class="nota-foglio">Si scrive come sul foglio: una colonna per camion, il totale si fa da solo. Invio e frecce per spostarsi.</div>`;
+    <div class="nota-foglio">Un unico foglio che scorre, anche con molti prodotti. Nella mail l'ordine viene diviso in pagine.</div>`;
   }
   const giornoBreve = inv?.giorno ? daIso(inv.giorno).toLocaleDateString('it-IT', { weekday: 'short', day: 'numeric', month: 'short' }) : '';
   const testoStato = st === 'prog' ? `programmato ${giornoBreve ? giornoBreve + ' ' : ''}alle ${inv.ora}` : st === 'inviato' ? `inviato alle ${inv.ora}` : NOMI_STATO[st];
@@ -543,18 +852,21 @@ function disegnaFoglio() {
       <div>
         <div class="cat">${f.cat} · ordine di ${dataLeggibile}</div>
         <h2>${f.nome}</h2>
+        <div class="sotto">${MODI[f.modo].icona} ${MODI[f.modo].nome}
+          <span class="pill-st st-${st}">${testoStato}</span></div>
       </div>
-      <span class="badge">${MODI[f.modo].icona} ${MODI[f.modo].nome}</span>
-      <span class="badge"><span class="pallino p-${st}"></span> ${testoStato}</span>
       <div class="azioni">
-        <button class="btn" id="btnCopia">Copia ordine precedente</button>
+        <button class="btn lieve" id="btnCopia">Copia ordine precedente</button>
+        <button class="btn lieve" id="btnVedi" ${f.prodotti.length ? '' : 'disabled'}>Vedi cosa succede</button>
         <button class="btn primario" id="btnInvio" ${f.prodotti.length ? '' : 'disabled'}>Prepara invio</button>
       </div>
     </div>
     ${corpo}`;
 
-  document.getElementById('btnInvio').onclick = apriInvio;
+  document.getElementById('btnInvio').onclick = () => apriInvio(false);
+  document.getElementById('btnVedi').onclick = () => apriInvio(true);
   document.getElementById('btnCopia').onclick = copiaPrecedente;
+  document.getElementById('btnNuovoProd').onclick = apriNuovoProdotto;
   document.querySelectorAll('#colFoglio input').forEach(inp => {
     inp.oninput = () => {
       const r = +inp.dataset.r; const v = parseInt(inp.value.replace(/\D/g, ''), 10) || 0;
@@ -570,6 +882,42 @@ function disegnaFoglio() {
     inp.onkeydown = e => muovi(e, inp);
     inp.onfocus = () => inp.select();
   });
+}
+
+// ---- nuovo prodotto a mano: finestra al centro (sul telefono la colonna del codice e' nascosta) ----
+function apriNuovoProdotto() {
+  const f = fornitore(selForn); const dlg = document.getElementById('dlgProdotto');
+  dlg.innerHTML = `
+    <form method="dialog" id="fProd">
+      <div class="dlg-testa"><h3>Nuovo prodotto</h3><div class="nota" style="margin:0">Compare in fondo alla lista di ${f.nome}.</div></div>
+      <div class="dlg-corpo">
+        <label class="campo"><span>Nome del prodotto</span>
+          <input id="pNome" autocomplete="off" placeholder="es. Mozzarella fior di latte 250 g"></label>
+        <label class="campo"><span>Codice del fornitore</span>
+          <input id="pCod" autocomplete="off" autocapitalize="characters" placeholder="es. 00117"></label>
+        <label class="campo"><span>Codice Grassi <em>(facoltativo)</em></span>
+          <input id="pGrassi" autocomplete="off" autocapitalize="characters"></label>
+      </div>
+      <div class="dlg-piede"><div class="dlg-azioni">
+        <button type="button" class="btn" id="pAnnulla">Annulla</button>
+        <button class="btn primario" id="pSalva" disabled>Salva prodotto</button>
+      </div></div>
+    </form>`;
+  const q = s => dlg.querySelector(s);
+  const pronto = () => q('#pNome').value.trim() && q('#pCod').value.trim();
+  q('#pNome').oninput = q('#pCod').oninput = () => { q('#pSalva').disabled = !pronto(); };
+  q('#pAnnulla').onclick = () => dlg.close();
+  q('#fProd').onsubmit = e => {
+    e.preventDefault(); if (!pronto()) return;
+    const p = [q('#pCod').value, q('#pNome').value, q('#pGrassi').value].map(v => esc(v.trim()));
+    f.prodotti.push(p);
+    if (!S.extra.includes(f)) (S.prodAggiunti[f.id] ??= []).push(p);
+    salva(); dlg.close(); disegnaTutto();
+    const tr = document.querySelector(`#colFoglio tr[data-r="${f.prodotti.length - 1}"]`);
+    if (tr) { tr.scrollIntoView({ block: 'center', behavior: 'smooth' }); tr.classList.add('appena'); }
+    toast(`${p[1]} aggiunto in fondo alla lista`);
+  };
+  dlg.showModal(); q('#pNome').focus();
 }
 
 function aggiornaPiede() {
@@ -608,25 +956,78 @@ function righeOrdinate(fid) {
   return f.prodotti.map((p, r) => ({ p, o: riga(selData, fid, r) })).filter(x => totRiga(x.o) > 0);
 }
 
-function apriInvio() {
+// Nell'app il foglio e' una lista unica che scorre; nelle mail l'ordine si divide in pagine come sulla carta:
+// stessa intestazione su ogni pagina, subtotale in fondo e totale solo sull'ultima.
+const RIGHE_PAGINA = 20;
+function pagineOrdine(righe, colonne, dataIt) {
+  const n = Math.ceil(righe.length / RIGHE_PAGINA);
+  const testa = `<tr>${colonne.map(c => `<th class="${c.n ? 'n' : ''}">${c.t}</th>`).join('')}</tr>`;
+  const totale = righe.reduce((a, x) => a + totRiga(x.o), 0);
+  return Array.from({ length: n }, (_, i) => {
+    const parte = righe.slice(i * RIGHE_PAGINA, (i + 1) * RIGHE_PAGINA);
+    const sub = parte.reduce((a, x) => a + totRiga(x.o), 0);
+    return `<div class="pagina">
+      <div class="pg-testa"><span>Grassi Leopoldo sas · ordine del ${dataIt}</span>${n > 1 ? `<span>Pagina ${i + 1} di ${n}</span>` : ''}</div>
+      <table>${testa}${parte.map(x => `<tr>${colonne.map(c => `<td class="${c.n ? 'n' : ''}">${c.v(x)}</td>`).join('')}</tr>`).join('')}</table>
+      <div class="pg-piede">${i === n - 1 ? `Totale ordine: <b>&nbsp;${totale} cartoni</b>` : `Segue a pagina ${i + 2} · subtotale ${sub}`}</div>
+    </div>`;
+  }).join('');
+}
+
+// ---- controlli: cosa il programma segnala come errore prima e dopo l'invio ----
+// Sono solo le regole previste: un errore che non rientra qui non viene riconosciuto, e il robot si ferma.
+const SOGLIA_CARTONI = 20;
+function controlliOrdine(f, righe) {
+  const out = [];
+  const senzaCodice = righe.filter(x => !x.p[0]);
+  if (senzaCodice.length) out.push({ liv: 'errore', testo: `${senzaCodice.length} prodotti senza codice del fornitore: non si possono trovare nel suo sito o nel suo foglio` });
+  righe.forEach(x => {
+    const t = totRiga(x.o);
+    if (t > SOGLIA_CARTONI) out.push({ liv: 'attenzione', testo: `${x.p[1]}: ${t} cartoni, sopra ${SOGLIA_CARTONI}. Controlla che non sia un errore di battitura` });
+  });
+  const conAggiunte = righe.filter(x => (+x.o.agg || 0) > 0);
+  if (conAggiunte.length) out.push({ liv: 'attenzione', testo: `${conAggiunte.length} prodotti con aggiunte fuori dai camion (colonna +): controlla che siano voluti` });
+  if (f.modo === 'portale') out.push({ liv: 'info', testo: "Dopo l'inserimento il robot rilegge il carrello del portale. Se il prodotto o la quantità non corrispondono (per esempio un prodotto finito diverso), si ferma, non conferma e ti manda lo screenshot" });
+  if (f.modo === 'telefono') out.push({ liv: 'info', testo: "Il programma non sa se il fornitore ha accettato: lo segni tu dopo la telefonata" });
+  if (f.modo === 'mail-totali' || f.modo === 'mail-modulo') out.push({ liv: 'info', testo: "Il programma non legge la risposta del fornitore: se non arriva conferma, lo vedi nel calendario" });
+  return out;
+}
+const ICONE_LIV = { errore: '✕', attenzione: '!', info: 'i' };
+function bloccoControlli(lista) {
+  if (!lista.length) return '<p class="nota">Nessun errore riconosciuto in questo ordine.</p>';
+  return `<ul class="controlli">${lista.map(c => `<li class="liv-${c.liv}"><b>${ICONE_LIV[c.liv]}</b> ${c.testo}</li>`).join('')}</ul>`;
+}
+
+// copione della telefonata: quello che il programma ti fa leggere, con i cartoni per prodotto
+function copioneChiamata(f, righe, dataIt) {
+  const lista = righe.map(x => `${x.p[1]}, codice ${x.p[0] || 'da chiedere'}, ${totRiga(x.o)} cartoni`).join('; ');
+  const tot = righe.reduce((a, x) => a + totRiga(x.o), 0);
+  return `Buongiorno, chiamo da Grassi Leopoldo sas di Livorno per l'ordine del ${dataIt}. ` +
+    `Prodotti: ${lista}. In tutto ${tot} cartoni. Mi può confermare l'ordine e l'orario di consegna?`;
+}
+
+function apriInvio(soloVista = false) {
   const f = fornitore(selForn); const righe = righeOrdinate(f.id);
   const dlg = document.getElementById('dlgInvio');
   const dataIt = daIso(selData).toLocaleDateString('it-IT');
   if (!righe.length) return toast('Ordine vuoto: inserisci almeno una quantità');
+  const nPag = Math.ceil(righe.length / RIGHE_PAGINA);
+  const notaPagine = nPag > 1 ? `<p class="nota">L'ordine ha ${righe.length} righe: nella mail è diviso in ${nPag} pagine, con la stessa intestazione e il totale sull'ultima.</p>` : '';
+  const controlli = `<h4 class="sez-controlli">Controlli</h4>${bloccoControlli(controlliOrdine(f, righe))}`;
   let anteprima = '';
   if (f.modo === 'mail-totali') {
     anteprima = `<div class="anteprima">
-      <div><b>A:</b> indirizzo ordini ${f.nome} <span class="tag">da chiedere</span></div>
-      <div><b>Oggetto:</b> Grassi Leopoldo sas — Ordine del ${dataIt}</div>
-      <table><tr><th>Prodotto</th><th class="n">Num. cartoni</th></tr>
-      ${righe.map(x => `<tr><td>${x.p[1]}</td><td class="n">${totRiga(x.o)}</td></tr>`).join('')}</table>
+      <div><b>A:</b> ${f.indirizzo && f.indirizzo.includes('@') ? f.indirizzo : `indirizzo ordini ${f.nome} <span class="tag">da chiedere</span>`}</div>
+      <div><b>Oggetto:</b> Grassi Leopoldo sas — Ordine del ${dataIt}${nPag > 1 ? ` (${nPag} pagine)` : ''}</div>
+      ${notaPagine}
+      ${pagineOrdine(righe, [{ t: 'Prodotto', v: x => x.p[1] }, { t: 'Num. cartoni', n: true, v: x => totRiga(x.o) }], dataIt)}
       <p style="margin:10px 0 0">Cordiali saluti,<br>Grassi Leopoldo sas</p></div>`;
   } else if (f.modo === 'mail-modulo') {
     anteprima = `<div class="anteprima">
       <div><b>A:</b> la mail indicata sul modulo di ${f.nome}</div>
-      <div><b>Allegato:</b> modulo ${f.nome} compilato (PDF), come quello cartaceo</div>
-      <table><tr><th>Cod.</th><th>Descrizione</th><th class="n">Totale</th></tr>
-      ${righe.map(x => `<tr><td>${x.p[0]}</td><td>${x.p[1]}</td><td class="n"><b>${totRiga(x.o)}</b></td></tr>`).join('')}</table>
+      <div><b>Allegato:</b> modulo ${f.nome} compilato (PDF)${nPag > 1 ? `, ${nPag} pagine` : ', come quello cartaceo'}</div>
+      ${notaPagine}
+      ${pagineOrdine(righe, [{ t: 'Cod.', v: x => x.p[0] }, { t: 'Descrizione', v: x => x.p[1] }, { t: 'Totale', n: true, v: x => `<b>${totRiga(x.o)}</b>` }], dataIt)}
       <p style="margin:10px 0 0;color:var(--muto);font-size:12.5px">La divisione per camion resta interna: al fornitore va solo il totale.</p></div>`;
   } else if (f.modo === 'portale') {
     anteprima = `<div class="anteprima">
@@ -640,7 +1041,8 @@ function apriInvio() {
       ${righe.map(x => `<tr><td>${x.p[0]}</td><td>${x.p[1]}</td><td class="n">${totRiga(x.o)}</td></tr>`).join('')}</table></div>`;
   } else {
     anteprima = `<div class="anteprima">
-      <div>${f.nome} prende l'ordine per telefono: ecco la lista da leggere al telefono.</div>
+      <div>${f.nome} prende l'ordine per telefono. Cosa ti fa dire o leggere:</div>
+      <blockquote class="copione">${copioneChiamata(f, righe, dataIt)}</blockquote>
       <table><tr><th>Cod.</th><th>Prodotto</th><th class="n">Q.tà</th></tr>
       ${righe.map(x => `<tr><td>${x.p[0]}</td><td>${x.p[1]}</td><td class="n">${totRiga(x.o)}</td></tr>`).join('')}</table>
       <p style="margin:10px 0 0">Il calendario ricorda la telefonata all'ora scelta.</p></div>`;
@@ -650,17 +1052,25 @@ function apriInvio() {
   dlg.innerHTML = `
     <div class="dlg-testa"><h3>${MODI[f.modo].icona} ${f.nome} — ${MODI[f.modo].nome}</h3>
       <div class="cat" style="color:var(--muto);font-size:13px">Ordine del ${dataIt} · ${righe.length} prodotti · ${totFornitore(selData, f.id)} cartoni</div></div>
-    <div class="dlg-corpo">${anteprima}</div>
-    <div class="dlg-piede">
-      <label>Programma per il <input type="date" id="giornoInvio" value="${inv?.giorno || selData}"></label>
-      <label>alle <input type="time" id="oraInvio" value="${inv?.ora || f.ora}"></label>
-      <button class="btn" id="btnProgramma">Programma</button>
-      <span class="spazio"></span>
-      <button class="btn" id="btnChiudi">Chiudi</button>
-      <button class="btn primario" id="btnSubito">${tastoSubito}</button>
-    </div>`;
+    <div class="dlg-corpo">${anteprima}${controlli}</div>
+    ${soloVista ? `<div class="dlg-piede">
+      <p class="nota" style="margin:0">Solo anteprima: non parte nessun invio e non si programma nulla.</p>
+      <div class="dlg-azioni"><button class="btn primario" id="btnChiudi">Chiudi</button></div>
+    </div>` : `<div class="dlg-piede">
+      <div class="quando">
+        <span class="et">Programma per il</span>
+        <input type="date" id="giornoInvio" aria-label="Giorno dell'invio" value="${inv?.giorno || selData}">
+        <input type="time" id="oraInvio" aria-label="Ora dell'invio" value="${inv?.ora || f.ora}">
+        <button class="btn" id="btnProgramma">Programma</button>
+      </div>
+      <div class="dlg-azioni">
+        <button class="btn" id="btnChiudi">Chiudi</button>
+        <button class="btn primario" id="btnSubito">${tastoSubito}</button>
+      </div>
+    </div>`}`;
   dlg.showModal();
   dlg.querySelector('#btnChiudi').onclick = () => dlg.close();
+  if (soloVista) return;
   dlg.querySelector('#btnProgramma').onclick = () => {
     const ora = dlg.querySelector('#oraInvio').value || f.ora;
     const giorno = dlg.querySelector('#giornoInvio').value || selData;
@@ -672,6 +1082,202 @@ function apriInvio() {
     S.invii[`${selData}|${f.id}`] = { stato: 'inviato', giorno: oggi, ora }; salva(); dlg.close(); disegnaTutto();
     toast(`${f.nome}: segnato come inviato (prova, nessun invio reale)`);
   };
+}
+
+// ---- aggiungere un fornitore (procedura a passi, come un foglio che sale dal basso sul telefono) ----
+const GIORNI_NOMI = ['Lun', 'Mar', 'Mer', 'Gio', 'Ven', 'Sab', 'Dom'];
+const DESCR_MODI = {
+  'mail-totali': 'Gli mandi una mail con i prodotti e i cartoni totali.',
+  'mail-modulo': 'Compili il suo modulo e glielo mandi per mail.',
+  'portale': "Un robot inserisce l'ordine sul suo sito e si ferma prima di confermare.",
+  'telefono': 'Il programma ti ricorda di chiamare e ti dà la lista da leggere.',
+};
+const CONTATTO = {
+  'mail-totali': ['Indirizzo mail per gli ordini', 'ordini@nomefornitore.it', 'email'],
+  'mail-modulo': ['Indirizzo mail per gli ordini', 'ordini@nomefornitore.it', 'email'],
+  'portale': ['Indirizzo del portale', 'https://…', 'url'],
+  'telefono': ['Numero di telefono', '', 'tel'],
+};
+const RUOLI_FILE = [
+  { k: 'camion', titolo: 'Foglio dei camion', testo: 'Quello che compili oggi, con le colonne 1-4. Serve per capire prodotti e colonne.' },
+  { k: 'invio', titolo: 'Cosa mandi al fornitore', testo: "Il foglio coi totali o il suo modulo. Serve per capire come va scritto l'ordine." },
+  { k: 'altro', titolo: 'Altro (facoltativo)', testo: 'Schermata del portale, esempio di mail, listino.' },
+];
+const TITOLI_PASSI = ['Chi è', "Come vuole l'ordine", 'Quando ordini', 'Quando si ritira', 'Fogli di esempio', 'Prodotti e colonne'];
+
+function apriNuovoFornitore() {
+  const dlg = document.getElementById('dlgNuovo');
+  const N = {
+    passo: 0, nome: '', cat: '', modo: 'mail-totali', contatto: '', giorni: [], ora: '10:00',
+    rit: { indirizzo: '', m1: '', m2: '', p1: '', p2: '', gio: [] },
+    file: { camion: [], invio: [], altro: [] }, cod: true, grassi: true, testo: '',
+  };
+  // una riga = codice ; descrizione ; codice Grassi (anche separati da tab, come incollati da Excel)
+  const prodotti = () => N.testo.split('\n').map(r => r.trim()).filter(Boolean).map(r => {
+    const c = r.split(/\t|;|\|/).map(x => x.trim());
+    return c.length === 1 ? ['', c[0], ''] : c.length === 2 ? [c[0], c[1], ''] : [c[0], c[1], c[2]];
+  });
+
+  const disegna = () => {
+    const p = N.passo; const ultimo = p === TITOLI_PASSI.length - 1;
+    let corpo = '';
+    if (p === 0) {
+      corpo = `
+        <label class="campo"><span>Nome del fornitore</span><input id="nNome" value="${esc(N.nome)}" autocomplete="off" placeholder="es. Latteria Rossi"></label>
+        <label class="campo"><span>Cosa vende <em>(facoltativo)</em></span><input id="nCat" value="${esc(N.cat)}" autocomplete="off" placeholder="es. Latticini"></label>`;
+    } else if (p === 1) {
+      const [et, ph, ty] = CONTATTO[N.modo];
+      corpo = `
+        <div class="scelte" role="radiogroup" aria-label="Come vuole l'ordine">
+          ${Object.keys(MODI).map(k => `<label class="scelta"><input type="radio" name="nModo" value="${k}" ${N.modo === k ? 'checked' : ''}>
+            <span class="ic-sc">${MODI[k].icona}</span><span><b>${MODI[k].nome}</b><small>${DESCR_MODI[k]}</small></span></label>`).join('')}
+        </div>
+        <label class="campo" style="margin-top:16px"><span>${et} <em>(si può aggiungere dopo)</em></span>
+          <input id="nContatto" type="${ty}" value="${esc(N.contatto)}" placeholder="${ph}" autocomplete="off"></label>
+        ${N.modo === 'portale' ? '<p class="nota">Utente e password non si scrivono qui: Andrea li consegna a parte.</p>' : ''}`;
+    } else if (p === 2) {
+      corpo = `
+        <div class="campo"><span>Giorni in cui ordini</span>
+          <div class="giorni-sc">${GIORNI_NOMI.map((g, i) => `<button type="button" data-g="${i + 1}" aria-pressed="${N.giorni.includes(i + 1)}">${g}</button>`).join('')}</div></div>
+        <label class="campo"><span>Ora limite per ordinare</span><input id="nOra" type="time" value="${N.ora}"></label>
+        <p class="nota">Serve al calendario per ricordarti quando inviare. Si può cambiare in ogni momento.</p>`;
+    } else if (p === 3) {
+      const R = N.rit;
+      corpo = `
+        <label class="campo"><span>Dove si ritira <em>(indirizzo)</em></span><input id="rIndirizzo" value="${esc(R.indirizzo)}" autocomplete="off" placeholder="via, numero, città"></label>
+        <div class="campo"><span>Giorni in cui si può ritirare</span>
+          <div class="giorni-sc">${GIORNI_NOMI.map((g, i) => `<button type="button" data-rg="${i + 1}" aria-pressed="${R.gio.includes(i + 1)}">${g}</button>`).join('')}</div></div>
+        <div class="campo"><span>Mattina: aperto dalle / alle</span>
+          <div class="riga-az"><input id="rM1" type="time" value="${R.m1}" aria-label="Mattina, apertura"><input id="rM2" type="time" value="${R.m2}" aria-label="Mattina, chiusura"></div></div>
+        <div class="campo"><span>Pomeriggio: aperto dalle / alle <em>(lascia vuoto se chiuso)</em></span>
+          <div class="riga-az"><input id="rP1" type="time" value="${R.p1}" aria-label="Pomeriggio, apertura"><input id="rP2" type="time" value="${R.p2}" aria-label="Pomeriggio, chiusura"></div></div>
+        <p class="nota">Sono le ore in cui i camion possono passare a prendere l'ordine. Servono per calcolare il giro più veloce
+        tra tutti i fornitori. Nella bozza il giro non viene ancora calcolato; si può compilare dopo.</p>`;
+    } else if (p === 4) {
+      corpo = RUOLI_FILE.map(r => `
+        <div class="zona">
+          <h4>${r.titolo}</h4><p>${r.testo}</p>
+          <div class="riga-az">
+            <button type="button" class="btn" data-sfoglia="${r.k}" data-tipo="cam">${ic('foto')} ${N.file[r.k].length ? `Scatta la pagina ${N.file[r.k].length + 1}` : 'Scatta foto'}</button>
+            <button type="button" class="btn" data-sfoglia="${r.k}" data-tipo="file">${ic('su')} Scegli file</button>
+          </div>
+          <input type="file" accept="image/*" capture="environment" hidden data-file="${r.k}" data-tipo="cam">
+          <input type="file" accept="image/*,application/pdf" multiple hidden data-file="${r.k}" data-tipo="file">
+          <div class="miniature">${N.file[r.k].map((x, i) => `
+            <div class="mini">${x.url ? `<img src="${x.url}" alt="Pagina ${i + 1}: ${esc(x.nome)}">` : `<div class="mini-file">${ic('file')}<span>${esc(x.nome)}</span></div>`}
+              <span class="pg">${i + 1}</span>
+              <span class="az">
+                <button type="button" data-az="su" data-r="${r.k}" data-i="${i}" aria-label="Sposta prima la pagina ${i + 1}">‹</button>
+                <button type="button" data-az="del" data-r="${r.k}" data-i="${i}" aria-label="Togli la pagina ${i + 1}">✕</button>
+                <button type="button" data-az="giu" data-r="${r.k}" data-i="${i}" aria-label="Sposta dopo la pagina ${i + 1}">›</button>
+              </span></div>`).join('')}</div>
+        </div>`).join('') + `
+        <p class="nota">Sul telefono "Scatta foto" apre la fotocamera: fotografa il foglio stampato dall'alto, una pagina alla volta.
+        Per liste lunghe carica tutte le pagine, in ordine. Si può saltare e farlo dopo.
+        Nella bozza i file restano solo in questa schermata: non vengono salvati né inviati.</p>`;
+    } else {
+      corpo = `
+        <fieldset class="campo"><span>Colonne sul foglio</span>
+          <label class="chk"><input type="checkbox" id="nCod" ${N.cod ? 'checked' : ''}> Codice del fornitore</label>
+          <label class="chk"><input type="checkbox" id="nGrassi" ${N.grassi ? 'checked' : ''}> Codice Grassi</label>
+          <p class="nota">Le colonne dei camion 1-4, le aggiunte e il totale ci sono sempre.</p></fieldset>
+        <label class="campo"><span>Prodotti, uno per riga</span>
+          <textarea id="nProd" rows="7" placeholder="codice ; descrizione ; codice Grassi">${esc(N.testo)}</textarea></label>
+        <div class="riga-az"><button type="button" class="btn" id="nEsempio">Metti righe d'esempio</button><span class="nota" id="nConta" aria-live="polite"></span></div>
+        <p class="nota">Nella versione vera il sistema legge le foto del passo 5 e ti propone questo elenco da correggere.
+        Nella bozza lo scrivi o lo incolli tu (anche da Excel).</p>`;
+    }
+    dlg.innerHTML = `
+      <div class="dlg-barra">
+        <button type="button" class="btn-testo" id="nIndietro">${p ? 'Indietro' : 'Annulla'}</button>
+        <h3>Nuovo fornitore</h3>
+        <button type="button" class="btn-testo forte" id="nAvanti">${ultimo ? 'Aggiungi' : 'Avanti'}</button>
+      </div>
+      <div class="dlg-corpo">
+        <div class="passi-barra" aria-hidden="true">${TITOLI_PASSI.map((_, i) => `<i class="${i <= p ? 'fatto' : ''}"></i>`).join('')}</div>
+        <div class="passo-n">Passo ${p + 1} di ${TITOLI_PASSI.length}</div>
+        <h4 class="passo-t">${TITOLI_PASSI[p]}</h4>
+        ${corpo}
+      </div>`;
+    collega();
+  };
+
+  const aggiornaAvanti = () => { dlg.querySelector('#nAvanti').disabled = N.passo === 0 && !N.nome.trim(); };
+  const conta = () => {
+    const el = dlg.querySelector('#nConta'); if (!el) return;
+    const n = prodotti().length; el.textContent = n ? `${n} ${n === 1 ? 'prodotto riconosciuto' : 'prodotti riconosciuti'}` : '';
+  };
+
+  const collega = () => {
+    const q = s => dlg.querySelector(s);
+    q('#nIndietro').onclick = () => { if (N.passo) { N.passo--; disegna(); } else dlg.close(); };
+    q('#nAvanti').onclick = () => { if (N.passo < TITOLI_PASSI.length - 1) { N.passo++; disegna(); } else salvaNuovo(); };
+    aggiornaAvanti();
+    if (q('#nNome')) {
+      q('#nNome').oninput = e => { N.nome = e.target.value; aggiornaAvanti(); };
+      q('#nCat').oninput = e => { N.cat = e.target.value; };
+      q('#nNome').focus();
+    }
+    dlg.querySelectorAll('input[name=nModo]').forEach(r => r.onchange = () => {
+      N.modo = r.value; disegna(); dlg.querySelector('input[name=nModo]:checked').focus();
+    });
+    if (q('#nContatto')) q('#nContatto').oninput = e => { N.contatto = e.target.value; };
+    dlg.querySelectorAll('.giorni-sc button').forEach(b => b.onclick = () => {
+      const g = +b.dataset.g; N.giorni = N.giorni.includes(g) ? N.giorni.filter(x => x !== g) : [...N.giorni, g];
+      b.setAttribute('aria-pressed', N.giorni.includes(g));
+    });
+    if (q('#nOra')) q('#nOra').oninput = e => { N.ora = e.target.value; };
+    if (q('#rIndirizzo')) {
+      q('#rIndirizzo').oninput = e => { N.rit.indirizzo = e.target.value; };
+      [['m1', '#rM1'], ['m2', '#rM2'], ['p1', '#rP1'], ['p2', '#rP2']].forEach(([k, id]) => q(id).oninput = e => { N.rit[k] = e.target.value; });
+      dlg.querySelectorAll('[data-rg]').forEach(b => b.onclick = () => {
+        const g = +b.dataset.rg; N.rit.gio = N.rit.gio.includes(g) ? N.rit.gio.filter(x => x !== g) : [...N.rit.gio, g];
+        b.setAttribute('aria-pressed', N.rit.gio.includes(g));
+      });
+    }
+    dlg.querySelectorAll('[data-sfoglia]').forEach(b => b.onclick = () =>
+      dlg.querySelector(`input[data-file=${b.dataset.sfoglia}][data-tipo=${b.dataset.tipo}]`).click());
+    dlg.querySelectorAll('input[data-file]').forEach(inp => inp.onchange = () => {
+      [...inp.files].forEach(fl => N.file[inp.dataset.file].push({ nome: fl.name, url: fl.type.startsWith('image/') ? URL.createObjectURL(fl) : '' }));
+      disegna();
+    });
+    dlg.querySelectorAll('[data-az]').forEach(b => b.onclick = () => {
+      const lista = N.file[b.dataset.r], i = +b.dataset.i;
+      if (b.dataset.az === 'del') { if (lista[i].url) URL.revokeObjectURL(lista[i].url); lista.splice(i, 1); }
+      else { const j = b.dataset.az === 'su' ? i - 1 : i + 1; if (j >= 0 && j < lista.length) [lista[i], lista[j]] = [lista[j], lista[i]]; }
+      disegna();
+    });
+    if (q('#nCod')) {
+      q('#nCod').onchange = e => { N.cod = e.target.checked; };
+      q('#nGrassi').onchange = e => { N.grassi = e.target.checked; };
+      q('#nProd').oninput = e => { N.testo = e.target.value; conta(); };
+      q('#nEsempio').onclick = () => {
+        N.testo = '001 ; Prodotto di prova A ; A01\n002 ; Prodotto di prova B ; A02\n003 ; Prodotto di prova C ; A03';
+        disegna();
+      };
+      conta();
+    }
+  };
+
+  const salvaNuovo = () => {
+    const f = {
+      id: 'nuovo-' + Date.now().toString(36), nome: esc(N.nome.trim()), cat: esc(N.cat.trim()) || 'Da definire',
+      modo: N.modo, giorni: [...N.giorni].sort(), ora: N.ora || '10:00', indirizzo: esc(N.contatto.trim()) || 'Da inserire',
+      col: { cod: N.cod, grassi: N.grassi },
+      ritiro: { ...N.rit, indirizzo: esc(N.rit.indirizzo.trim()), gio: [...N.rit.gio].sort() },
+      allegati: Object.fromEntries(Object.entries(N.file).map(([k, v]) => [k, v.map(x => esc(x.nome))])),
+      prodotti: prodotti().map(r => r.map(esc)),
+    };
+    S.extra.push(f); FORNITORI.push(f); salva();
+    dlg.close();
+    selForn = f.id; filtroStato = 'tutti';
+    mostraMobile('foglio');
+    toast(`${f.nome} aggiunto${f.prodotti.length ? ` con ${f.prodotti.length} prodotti` : ': ora carica i prodotti'}`);
+  };
+
+  dlg.onclose = () => Object.values(N.file).flat().forEach(x => x.url && URL.revokeObjectURL(x.url));
+  disegna();
+  dlg.showModal();
 }
 
 // ---- calendario ----
@@ -788,7 +1394,7 @@ function disegnaTutto() {
 
 let timerToast;
 function toast(msg) {
-  const t = document.getElementById('toast'); t.textContent = msg; t.classList.add('su');
+  const t = document.getElementById('toast'); t.innerHTML = msg; t.classList.add('su');
   clearTimeout(timerToast); timerToast = setTimeout(() => t.classList.remove('su'), 2600);
 }
 
